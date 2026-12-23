@@ -2,7 +2,7 @@
 
 USD-to-INR exchange rate ledger by date using the [Frankfurter v2 API](https://api.frankfurter.dev/v2/rates) (FBIL reference rate or blended central bank rate), with manual overrides for SBI TT buying rates in accounting.
 
-- **Web app:** https://usdollar.singulr.tech/ (`index.html`)
+- **Web app:** https://usdollar.singulr.tech/ (`index.html`) — Google Sheets-style USD→INR ledger with keyboard navigation, formula bar, TSV/CSV copy-paste, column resizing & sorting, undo/redo, static rate locking, and live totals
 - **Excel add-in:** `excel/` (hosted from `https://usdollar.singulr.tech/excel/`)
 - **Google Sheets extension:** `google-sheets/` (Apps Script)
 

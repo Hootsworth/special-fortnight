@@ -3,201 +3,2584 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dollar journal: USD to INR by date</title>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<title>Dollar journal — USD to INR Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--paper:#fff;--ink:#000;--soft:#555;--rule:#d4d4d4}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#000;--ink:#fff;--soft:#aaa;--rule:#333}}
-*{box-sizing:border-box}
-body{margin:0;padding:48px 20px;background:var(--paper);color:var(--ink);font:17px/1.55 'EB Garamond',Georgia,serif}
-main{max-width:860px;margin:auto}
-h1{font-size:clamp(38px,7vw,60px);font-weight:500;line-height:1;margin:0 0 10px;text-align:center}
-main>p{text-align:center;font-style:italic;color:var(--soft);margin:0 0 32px;padding-bottom:24px;border-bottom:3px double var(--ink)}
-section{margin-bottom:32px}
-section p{color:var(--soft);font-style:italic;font-size:15px;max-width:68ch}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--paper);border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:6px 2px}
-textarea{width:100%;min-height:96px;margin:10px 0;border:1px solid var(--rule);padding:8px}
-button{font:inherit;cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--ink);padding:6px 16px}
-button:hover,button.main{background:var(--ink);color:var(--paper)}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-summary{cursor:pointer;color:var(--soft);font-style:italic}
-.row{display:flex;flex-wrap:wrap;gap:24px;align-items:end;margin-bottom:18px}
-label{display:grid;gap:2px;color:var(--soft);font-size:14px;font-style:italic}
-label input,label select{font-style:normal;font-size:17px}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
-th,td{padding:12px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
-thead th{border-bottom:1px solid var(--ink);color:var(--soft);font-weight:400;font-style:italic;font-size:14px}
-th:first-child,td:first-child{text-align:left;padding-left:0}
-td input{width:96px;text-align:right;border-bottom-color:var(--rule)}
-td button{border:0;padding:0;text-decoration:underline;font-size:14px}
-tfoot td{font-weight:600;font-size:19px;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
-small{display:block;color:var(--soft);font-size:14px;font-style:italic}
-.err{font-style:italic;text-decoration:underline wavy;white-space:normal}
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --chrome: #ffffff;
+  --toolbar: #f0f4f9;
+  --surface-hover: #e1e6ec;
+  --header-bg: #f8f9fa;
+  --header-active: #d3e3fd;
+  --header-active-ink: #041e49;
+  --grid: #e1e3e1;
+  --grid-strong: #c4c7c5;
+  --ink: #1f1f1f;
+  --muted: #5f6368;
+  --readonly-bg: #fafbfc;
+  --readonly-ink: #3c4043;
+  --accent: #1a73e8;
+  --sel-fill: rgba(26, 115, 232, 0.12);
+  --sel-row: rgba(26, 115, 232, 0.06);
+  --green: #188038;
+  --green-tint: #e6f4ea;
+  --green-ink: #137333;
+  --err: #c5221f;
+  --err-tint: #fce8e6;
+  --border: #dadce0;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  --mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #131314;
+    --chrome: #1e1f20;
+    --toolbar: #282a2c;
+    --surface-hover: #35373a;
+    --header-bg: #202124;
+    --header-active: #1f3a5f;
+    --header-active-ink: #d2e3fc;
+    --grid: #3c4043;
+    --grid-strong: #5f6368;
+    --ink: #e3e3e3;
+    --muted: #9aa0a6;
+    --readonly-bg: #18191b;
+    --readonly-ink: #c4c7c5;
+    --accent: #8ab4f8;
+    --sel-fill: rgba(138, 180, 248, 0.18);
+    --sel-row: rgba(138, 180, 248, 0.08);
+    --green: #81c995;
+    --green-tint: #1d3524;
+    --green-ink: #81c995;
+    --err: #f28b82;
+    --err-tint: #3c1f1e;
+    --border: #3c4043;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 13px/1.3 var(--sans);
+  overflow: hidden;
+}
+
+.app {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  height: 100dvh;
+  width: 100%;
+}
+
+/* ---- Top header ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 4px;
+  background: var(--chrome);
+  min-height: 46px;
+}
+
+.sheet-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  background: #188038;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.title-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.title-line h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.title-sub {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.save-status {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.save-status[data-state="error"] { color: var(--err); }
+.save-status[data-state="busy"] { color: var(--accent); }
+
+.topbar-spacer { flex: 1; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--chrome);
+  color: var(--ink);
+  font: 500 12px/1 var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.btn:hover { background: var(--surface-hover); }
+.btn.primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  .btn.primary { color: #0c2614; }
+}
+.btn.primary:hover { filter: brightness(0.94); }
+
+.btn:focus-visible,
+.tb-btn:focus-visible,
+.tb-select:focus-visible,
+#fx-input:focus-visible,
+.grid-scroll:focus-visible,
+.tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* ---- Toolbar pill strip ---- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 10px 4px;
+  padding: 3px 10px;
+  background: var(--toolbar);
+  border-radius: 20px;
+  min-height: 36px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tb-sep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  background: var(--grid-strong);
+  margin: 0 5px;
+  opacity: 0.55;
+}
+
+.tb-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 12px/1 var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tb-btn.icon {
+  width: 26px;
+  padding: 0;
+  justify-content: center;
+}
+
+.tb-btn:hover:not(:disabled) { background: var(--surface-hover); }
+.tb-btn:disabled { opacity: 0.4; cursor: default; }
+.tb-btn[aria-pressed="true"] {
+  background: var(--green-tint);
+  color: var(--green-ink);
+}
+
+.tb-btn.danger:hover:not(:disabled) {
+  background: var(--err-tint);
+  color: var(--err);
+}
+
+.tb-field {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tb-select {
+  height: 25px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 12px/1 var(--sans);
+  cursor: pointer;
+}
+
+.tb-select:hover { background: var(--surface-hover); }
+.tb-select:focus { background: var(--bg); border-color: var(--accent); }
+
+/* ---- Formula bar ---- */
+.fxbar {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--chrome);
+}
+
+.name-box {
+  flex: none;
+  width: 68px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--border);
+  font: 500 12px/1 var(--mono);
+  color: var(--ink);
+  user-select: none;
+}
+
+.fx-glyph {
+  flex: none;
+  width: 30px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--border);
+  color: var(--muted);
+  font: italic 600 13px/1 Georgia, serif;
+  user-select: none;
+}
+
+#fx-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0 10px;
+  font: 400 12.5px/1 var(--mono);
+}
+
+#fx-input[readonly] {
+  color: var(--muted);
+}
+
+/* ---- Grid viewport ---- */
+.grid-scroll {
+  overflow: auto;
+  background: var(--bg);
+  position: relative;
+  container-type: inline-size;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px auto 600px;
+}
+
+@supports not (content-visibility: auto) {
+  .grid-scroll { contain: layout style paint; }
+}
+
+table.sheet {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  width: max-content;
+  min-width: 100%;
+  font-variant-numeric: tabular-nums lining-nums;
+  user-select: none;
+}
+
+.sheet col.gutter-col { width: 44px; }
+
+/* Sticky column headers (letters + row 1 labels) */
+.sheet thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+}
+
+.sheet thead th {
+  position: relative;
+  background: var(--header-bg);
+  border-right: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid);
+  padding: 0;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.sheet tr.col-letters th {
+  height: 24px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.sheet tr.col-letters th.gutter-corner {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 7;
+  cursor: default;
+  border-right: 1px solid var(--grid-strong);
+  border-bottom: 1px solid var(--grid-strong);
+}
+
+.sheet tr.col-letters th:hover:not(.gutter-corner) {
+  background: var(--surface-hover);
+}
+
+.sheet tr.col-letters th.is-active-col {
+  background: var(--header-active);
+  color: var(--header-active-ink);
+  font-weight: 700;
+}
+
+.col-letter-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+}
+
+.sort-ind {
+  font-size: 9px;
+  color: var(--accent);
+}
+
+.col-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 6;
+}
+
+.col-resizer:hover::after,
+.col-resizer.is-dragging::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: var(--accent);
+}
+
+/* Row 1: Column titles (frozen in thead) */
+.sheet tr.label-row th {
+  height: 26px;
+  padding: 0 8px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--bg);
+  border-bottom: 2px solid var(--grid-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheet tr.label-row th.num-col { text-align: right; }
+
+.sheet tr.label-row th.calc-col {
+  background: var(--readonly-bg);
+  color: var(--readonly-ink);
+}
+
+.sheet tr.label-row th.row-num {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 6;
+  text-align: center;
+  background: var(--header-bg);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  border-right: 1px solid var(--grid-strong);
+  border-bottom: 2px solid var(--grid-strong);
+}
+
+/* Body cells */
+.sheet tbody th.row-num {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+  background: var(--header-bg);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  text-align: center;
+  border-right: 1px solid var(--grid-strong);
+  border-bottom: 1px solid var(--grid);
+  cursor: pointer;
+  padding: 0;
+}
+
+.sheet tbody th.row-num:hover { background: var(--surface-hover); }
+
+.sheet tbody th.row-num.is-active-row {
+  background: var(--header-active);
+  color: var(--header-active-ink);
+  font-weight: 700;
+}
+
+.sheet tbody tr.is-row-selected td {
+  background: var(--sel-row);
+}
+
+.sheet tbody td {
+  position: relative;
+  height: 25px;
+  padding: 0 7px;
+  border-right: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: cell;
+  vertical-align: middle;
+}
+
+.sheet tbody td.num { text-align: right; }
+.sheet tbody td.calc {
+  background: var(--readonly-bg);
+  color: var(--readonly-ink);
+}
+
+.sheet tbody td.is-locked {
+  color: var(--green-ink);
+}
+
+.sheet tbody td.is-placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.sheet tbody td.is-error {
+  color: var(--err);
+  background: var(--err-tint);
+  text-decoration: underline wavy;
+  text-underline-offset: 2px;
+}
+
+.sheet tbody td.is-loading {
+  color: var(--muted);
+}
+
+.sheet tbody td.in-selection {
+  background-color: var(--sel-fill);
+}
+
+.sheet tbody td.is-active {
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.sheet tbody td.is-active::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border: 1px solid var(--bg);
+  pointer-events: none;
+}
+
+.sheet tbody td.is-active.fill-capable::after {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.sheet tbody td.is-editing {
+  padding: 0;
+  overflow: visible;
+  z-index: 2;
+}
+
+.sheet tbody td.is-editing::after { display: none; }
+
+.cell-editor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 12.5px/1 var(--sans);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.cell-editor.num { text-align: right; }
+
+/* Inline chip for Rule / Source cells */
+.chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--toolbar);
+  color: var(--ink);
+}
+
+.chip.custom {
+  background: var(--header-active);
+  color: var(--header-active-ink);
+}
+
+.chip.is-empty { display: none; }
+
+/* ---- Bottom tab & summary bar ---- */
+.bottombar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: var(--header-bg);
+  border-top: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tab-group {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 36px;
+  flex: none;
+}
+
+.tab-add {
+  width: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 4px;
+  margin: 4px 2px;
+}
+.tab-add:hover { background: var(--surface-hover); color: var(--ink); }
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--header-active);
+  color: var(--accent);
+  font: 600 12.5px/1 var(--sans);
+  cursor: default;
+  border-bottom: 3px solid var(--accent);
+}
+
+.tax-hint {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  flex: none;
+}
+
+.bottom-spacer { flex: 1; }
+
+.summary-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--chrome);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.stat-pill .lbl {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stat-pill .val { font-weight: 600; color: var(--ink); }
+.stat-pill.total-inr {
+  background: var(--green-tint);
+  border-color: transparent;
+}
+.stat-pill.total-inr .val { color: var(--green-ink); }
+
+.stat-pill.missing {
+  background: var(--err-tint);
+  border-color: transparent;
+  color: var(--err);
+}
+
+.stat-pill.sel-calc {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* ---- Toast ---- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  background: #202124;
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  box-shadow: var(--shadow);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.toast.show { opacity: 1; }
+
+/* ---- Popover menu (Extensions) ---- */
+[popover] {
+  position: fixed;
+  inset: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--chrome);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  padding: 6px;
+  min-width: 248px;
+  margin: 0;
+}
+
+[popover]:is(:popover-open, .\:popover-open) {
+  display: block;
+}
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu-list a,
+.menu-list button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+  font: 500 12.5px/1.3 var(--sans);
+  cursor: pointer;
+}
+
+.menu-list a:hover,
+.menu-list button:hover {
+  background: var(--surface-hover);
+}
+
+.menu-list small {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---- Native dialogs ---- */
+dialog {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--chrome);
+  color: var(--ink);
+  padding: 20px 22px;
+  max-width: min(480px, 92vw);
+  width: 100%;
+  box-shadow: var(--shadow);
+  font: 13px/1.45 var(--sans);
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog h1 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+dialog p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+dialog textarea {
+  width: 100%;
+  min-height: 150px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 8px 10px;
+  font: 12.5px/1.45 var(--mono);
+  resize: vertical;
+}
+
+dialog textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.dialog-err {
+  min-height: 18px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--err);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+@media (max-width: 720px) {
+  .title-sub, .tax-hint { display: none; }
+  .topbar { padding: 6px 8px 4px; gap: 8px; }
+  .btn { padding: 0 9px; font-size: 11.5px; }
+  .toolbar { margin: 0 6px 4px; padding: 3px 8px; }
+  .bottombar { padding: 0 8px; }
+}
 </style>
 </head>
 <body>
-<main>
-<h1>Dollar journal</h1>
-<p>Add each date you received dollars. You get the exchange rate for that date and the value in rupees.</p>
+<div class="app">
+  <header class="topbar">
+    <div class="sheet-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="2" y="2" width="14" height="14" rx="1.5"/>
+        <line x1="2" y1="6.7" x2="16" y2="6.7"/>
+        <line x1="2" y1="11.3" x2="16" y2="11.3"/>
+        <line x1="7" y1="2" x2="7" y2="16"/>
+      </svg>
+    </div>
+    <div class="title-wrap">
+      <div class="title-line">
+        <h1>Dollar journal</h1>
+        <span class="title-sub">USD → INR by date</span>
+      </div>
+      <div class="save-status" id="save-status" aria-live="polite">Saved locally</div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="open-bulk">Paste bulk</button>
+      <button type="button" class="btn" popovertarget="ext-menu" id="ext-btn">Extensions</button>
+      <button type="button" class="btn primary" id="csv-btn">Export CSV</button>
+    </div>
+  </header>
 
-<section>
-  <form id="add" class="row">
-    <label>Date received<input type="date" id="d" required></label>
-    <label>Amount in USD<input type="number" id="a" step="0.01" min="0.01" required></label>
-    <label>Note<input id="n" placeholder="Q1 vesting"></label>
-    <button class="main">Add entry</button>
-  </form>
-  <details>
-    <summary>Paste many at once</summary>
-    <textarea id="bulk" placeholder="One per line: YYYY-MM-DD, amount, note&#10;2025-03-15, 1200, Q1 vesting"></textarea>
-    <button id="addBulk" type="button">Add all lines</button>
-    <span id="bulkMsg" class="err" role="status"></span>
-  </details>
-</section>
-
-<section>
-  <div class="row">
-    <label>Which day’s rate
-      <select id="rule">
-        <option value="same">The date received</option>
-        <option value="prev">Last day of the previous month</option>
+  <div class="toolbar" role="toolbar" aria-label="Sheet tools">
+    <button type="button" class="tb-btn icon" id="undo-btn" title="Undo (Ctrl/Cmd+Z)" aria-label="Undo">↶</button>
+    <button type="button" class="tb-btn icon" id="redo-btn" title="Redo (Ctrl/Cmd+Shift+Z)" aria-label="Redo">↷</button>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <label class="tb-field">Rate day
+      <select id="rule-select" class="tb-select" aria-label="Default rate day">
+        <option value="same">Date received</option>
+        <option value="prev">Prev. month end</option>
       </select>
     </label>
-    <label>Rate source
-      <select id="src">
-        <option value="fbil">FBIL reference rate (India)</option>
-        <option value="">Blended central bank rate</option>
+    <label class="tb-field">Source
+      <select id="src-select" class="tb-select" aria-label="Default rate source">
+        <option value="fbil">FBIL (India)</option>
+        <option value="blended">Blended</option>
       </select>
     </label>
-    <button id="csv" type="button">Download CSV</button>
-    <button id="clear" type="button">Clear all</button>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button type="button" class="tb-btn" id="lock-btn" aria-pressed="false" title="Lock fetched rates as static values for accounting close">Lock rates</button>
+    <button type="button" class="tb-btn" id="refresh-btn" title="Re-fetch rates from Frankfurter API">Refresh</button>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button type="button" class="tb-btn" id="add-row-btn" title="Insert blank row below selection">+ Row</button>
+    <button type="button" class="tb-btn danger" id="del-row-btn" title="Delete selected row(s)">Delete row</button>
+    <button type="button" class="tb-btn danger" id="clear-btn" title="Clear all entries">Clear</button>
   </div>
-  <div class="scroll">
-    <table>
-      <thead><tr><th>Received</th><th>USD</th><th>Rate date</th><th>₹ per $</th><th>Your own rate</th><th>INR</th><th></th></tr></thead>
-      <tbody id="rows"></tbody>
-      <tfoot id="total"></tfoot>
+
+  <div class="fxbar">
+    <div class="name-box" id="name-box" aria-label="Active cell">A2</div>
+    <div class="fx-glyph" aria-hidden="true">fx</div>
+    <input id="fx-input" type="text" autocomplete="off" spellcheck="false" aria-label="Formula bar">
+  </div>
+
+  <div class="grid-scroll" id="grid-scroll" role="region" tabindex="0" aria-label="Dollar journal spreadsheet">
+    <table class="sheet" id="sheet" role="grid" aria-label="USD to INR ledger">
+      <colgroup id="colgroup"></colgroup>
+      <thead id="thead"></thead>
+      <tbody id="tbody"></tbody>
     </table>
   </div>
-  <p>For tax filing, Indian rules use the SBI TT buying rate, which differs a little from these rates. Type it under “Your own rate” and ask a CA which day applies to you.</p>
-</section>
-</main>
+
+  <footer class="bottombar">
+    <div class="tab-group">
+      <button type="button" class="tab-add" id="tab-add-row" title="Add 5 rows" aria-label="Add 5 rows">+</button>
+      <div class="tab-btn" role="tab" aria-selected="true">Dollar Journal</div>
+    </div>
+    <span class="tax-hint">Indian tax filing uses SBI TT buying rate — type it in column H.</span>
+    <div class="bottom-spacer"></div>
+    <div class="summary-strip" aria-live="polite">
+      <div class="stat-pill sel-calc" id="sel-calc" hidden></div>
+      <div class="stat-pill missing" id="stat-missing" hidden></div>
+      <div class="stat-pill"><span class="lbl">USD</span><span class="val" id="stat-usd">$0.00</span></div>
+      <div class="stat-pill"><span class="lbl">Avg ₹/$</span><span class="val" id="stat-avg">–</span></div>
+      <div class="stat-pill total-inr"><span class="lbl">Total INR</span><span class="val" id="stat-inr">₹0.00</span></div>
+    </div>
+  </footer>
+</div>
+
+<div id="ext-menu" popover>
+  <ul class="menu-list">
+    <li>
+      <a href="excel/manifest.xml" download="dollar-journal-manifest.xml">
+        <span>Download Excel add-in</span>
+        <small>manifest.xml for Excel on Web, Mac &amp; Windows</small>
+      </a>
+    </li>
+    <li>
+      <a href="https://github.com/Hootsworth/special-fortnight#google-sheets-setup" target="_blank" rel="noopener">
+        <span>Google Sheets Apps Script</span>
+        <small>Setup guide &amp; =USDINR_RATE() formulas</small>
+      </a>
+    </li>
+    <li>
+      <a href="https://github.com/Hootsworth/special-fortnight#microsoft-excel-setup" target="_blank" rel="noopener">
+        <span>Excel sideload guide</span>
+        <small>How to install and use =DOLLARJOURNAL.RATE()</small>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<dialog id="bulk-dialog" closedby="any" aria-labelledby="bulk-title">
+  <h1 id="bulk-title">Paste many entries</h1>
+  <p>One per line as <code>YYYY-MM-DD, amount, note</code> — or paste directly from Excel / Google Sheets onto any cell in the sheet.</p>
+  <textarea id="bulk-text" placeholder="2025-03-15, 1200, Q1 vesting&#10;2025-04-02, 850.50, Freelance invoice" autofocus></textarea>
+  <div class="dialog-err" id="bulk-err" role="status"></div>
+  <div class="dialog-actions">
+    <form method="dialog">
+      <button type="submit" class="btn" value="cancel">Cancel</button>
+    </form>
+    <button type="button" class="btn primary" id="bulk-submit">Add lines</button>
+  </div>
+</dialog>
+
+<dialog id="clear-dialog" closedby="any" aria-labelledby="clear-title">
+  <h1 id="clear-title">Clear all entries?</h1>
+  <p>This removes every row in Dollar Journal. You can still use Undo (Ctrl/Cmd+Z) right after.</p>
+  <form method="dialog" class="dialog-actions">
+    <button type="submit" class="btn" value="cancel" autofocus>Cancel</button>
+    <button type="submit" class="btn primary" value="clear">Clear sheet</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-const $=id=>document.getElementById(id);
-const KEY='usd-inr-entries';
-let items=[];
-try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
-const cache={};
-const inr=v=>v.toLocaleString('en-IN',{style:'currency',currency:'INR'});
-const usd=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
-const iso=d=>d.toISOString().slice(0,10);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+(() => {
+  'use strict';
 
-function target(date){
-  if($('rule').value==='same')return date;
-  const [y,m]=date.split('-').map(Number);
-  return iso(new Date(Date.UTC(y,m-1,0)));
-}
-// Latest published rate on or before the day (covers weekends and holidays)
-function fetchRate(day,src){
-  const key=day+src;
-  if(!cache[key]){
-    const from=new Date(day+'T00:00:00Z');
-    from.setUTCDate(from.getUTCDate()-14);
-    const url=`https://api.frankfurter.dev/v2/rates?base=USD&quotes=INR&from=${iso(from)}&to=${day}`+(src?`&providers=${src}`:'');
-    cache[key]=fetch(url).then(r=>{if(!r.ok)throw Error('Rate service error '+r.status);return r.json()})
-      .then(list=>{
-        const hit=list.filter(x=>x.quote==='INR'&&x.date<=day).sort((a,b)=>a.date.localeCompare(b.date)).pop();
-        if(!hit)throw Error('No rate for this date. Try the other source.');
-        return hit;
-      });
-    cache[key].catch(()=>delete cache[key]);
+  const KEY = 'usd-inr-entries';
+  const PREFS_KEY = 'usd-inr-sheet-prefs';
+  const EXTRA_TRAILING = 10;
+  const MAX_HISTORY = 60;
+  const API_BASE = 'https://api.frankfurter.dev/v2/rates';
+
+  const COLS = [
+    { key: 'date', letter: 'A', label: 'Date received', width: 122, editable: true, num: false, calc: false, sortable: true },
+    { key: 'note', letter: 'B', label: 'Note', width: 196, editable: true, num: false, calc: false, sortable: false },
+    { key: 'usd', letter: 'C', label: 'USD', width: 112, editable: true, num: true, calc: false, sortable: true },
+    { key: 'rule', letter: 'D', label: 'Rule', width: 82, editable: true, num: false, calc: false, sortable: false, fillable: true, choices: ['same', 'prev'] },
+    { key: 'source', letter: 'E', label: 'Source', width: 86, editable: true, num: false, calc: false, sortable: false, fillable: true, choices: ['fbil', 'blended'] },
+    { key: 'rateDate', letter: 'F', label: 'Rate date', width: 108, editable: false, num: false, calc: true, sortable: true },
+    { key: 'fetchedRate', letter: 'G', label: '₹ per $', width: 104, editable: false, num: true, calc: true, sortable: true },
+    { key: 'own', letter: 'H', label: 'Your own rate', width: 112, editable: true, num: true, calc: false, sortable: false, fillable: true },
+    { key: 'rateUsed', letter: 'I', label: 'Rate used', width: 98, editable: false, num: true, calc: true, sortable: false },
+    { key: 'inr', letter: 'J', label: 'INR', width: 136, editable: false, num: true, calc: true, sortable: true }
+  ];
+
+  const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+
+  /* ---- State ---- */
+  let rows = [];
+  let minRows = 30;
+  let defaultRule = 'same';
+  let defaultSource = 'fbil';
+  let colWidths = COLS.map(c => c.width);
+  let sortState = { col: -1, dir: 1 };
+  let active = { r: 0, c: 0 };
+  let anchor = { r: 0, c: 0 };
+  let selectedRows = new Set();
+  let editing = null; // { r, c, original }
+  let isDraggingSel = false;
+  let isDraggingFill = false;
+  let fillPreviewEndRow = -1;
+  let undoStack = [];
+  let redoStack = [];
+  let toastTimer = 0;
+  let renderSeq = 0;
+
+  const rateCache = Object.create(null); // key: day|src -> Promise<{date, rate}>
+  const rateResolved = Object.create(null); // key: day|src -> {date, rate}
+  const rateErrors = Object.create(null); // key: day|src -> string
+
+  /* ---- DOM refs ---- */
+  const $ = id => document.getElementById(id);
+  const colgroupEl = $('colgroup');
+  const theadEl = $('thead');
+  const tbodyEl = $('tbody');
+  const nameBoxEl = $('name-box');
+  const fxInputEl = $('fx-input');
+  const ruleSelectEl = $('rule-select');
+  const srcSelectEl = $('src-select');
+  const lockBtnEl = $('lock-btn');
+  const saveStatusEl = $('save-status');
+  const gridScrollEl = $('grid-scroll');
+
+  /* ---- Formatting & date helpers ---- */
+  const fmtInr = v => v.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
+  const fmtUsd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  const pad2 = n => (n < 10 ? '0' + n : String(n));
+  const isoUtc = d => `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+  const todayIso = () => {
+    const n = new Date();
+    return `${n.getFullYear()}-${pad2(n.getMonth() + 1)}-${pad2(n.getDate())}`;
+  };
+
+  function validYmd(y, m, d) {
+    if (m < 1 || m > 12 || d < 1 || d > 31) return '';
+    const check = new Date(Date.UTC(y, m - 1, d));
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) return '';
+    return `${y}-${pad2(m)}-${pad2(d)}`;
   }
-  return cache[key];
-}
 
-let run=0, table=[];
-async function render(){
-  const id=++run, src=$('src').value;
-  items.sort((a,b)=>a.date.localeCompare(b.date));
-  save();
-  const out=await Promise.all(items.map(async it=>{
-    const day=target(it.date);
-    const own=it.own&&it.own[$('rule').value];
-    try{
-      const r=await fetchRate(day,src);
-      return {it,day:r.date,rate:r.rate,own,used:own||r.rate};
-    }catch(e){
-      return {it,day,own,used:own,error:e.message==='Failed to fetch'?'Couldn’t reach the rate service. Check your connection.':e.message};
+  function parseDateInput(raw) {
+    const s = String(raw ?? '').trim();
+    if (!s) return '';
+    let m = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/.exec(s);
+    if (m) return validYmd(Number(m[1]), Number(m[2]), Number(m[3]));
+    m = /^(\d{1,2})[-\s]([A-Za-z]{3})[a-z]*[-\s,]?\s*(\d{4})$/.exec(s);
+    if (m) {
+      const mo = MONTHS[m[2].toLowerCase()];
+      if (mo) return validYmd(Number(m[3]), mo, Number(m[1]));
     }
-  }));
-  if(id!==run)return;
-  table=out;
-  $('rows').innerHTML=out.length?out.map((r,i)=>`<tr>
-    <td>${r.it.date}<small>${esc(r.it.note)}</small></td>
-    <td>${usd(r.it.usd)}</td>
-    <td>${r.day}</td>
-    <td>${r.rate?r.rate.toFixed(4):`<span class="err">${esc(r.error)}</span>`}</td>
-    <td><input type="number" step="0.0001" min="0" data-own="${i}" value="${r.own||''}" aria-label="Your own rate for ${r.it.date}"></td>
-    <td>${r.used?inr(r.it.usd*r.used):'–'}</td>
-    <td><button data-del="${i}" aria-label="Remove entry for ${r.it.date}">Remove</button></td></tr>`).join('')
-    :'<tr><td colspan="7">No entries yet. Add your first date above.</td></tr>';
-  const done=out.filter(r=>r.used);
-  const u=done.reduce((s,r)=>s+r.it.usd,0), v=done.reduce((s,r)=>s+r.it.usd*r.used,0);
-  const missing=out.length-done.length;
-  $('total').innerHTML=done.length?`<tr><td>Total${missing?` <small class="err">${missing} without a rate, not included</small>`:''}</td><td>${usd(u)}</td><td></td><td>${(v/u).toFixed(4)}<small>average</small></td><td></td><td>${inr(v)}</td><td></td></tr>`:'';
-}
+    m = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/.exec(s);
+    if (m && Number(m[1]) > 12) return validYmd(Number(m[3]), Number(m[2]), Number(m[1]));
+    return '';
+  }
 
-function add(date,amount,note){
-  const d=new Date(date+'T00:00:00Z');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(d)||iso(d)!==date||date>$('d').max||!(amount>0))return false;
-  items.push({date,usd:amount,note:note||'',own:{}});
-  return true;
-}
-const now=new Date();
-$('d').max=iso(new Date(now-now.getTimezoneOffset()*60000));
-$('add').onsubmit=e=>{e.preventDefault();if(add($('d').value,+$('a').value,$('n').value)){e.target.reset();render()}};
-$('addBulk').onclick=()=>{
-  const bad=$('bulk').value.split('\n').filter(l=>l.trim()).filter(l=>{
-    const [d,a,...n]=l.split(/[,\t]/).map(s=>s.trim());
-    return !add(d,Number(a),n.join(', '));
+  function parseNumber(raw) {
+    const s = String(raw ?? '').replace(/[$₹,\s]/g, '').trim();
+    if (!s) return '';
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function targetDate(isoDate, rule) {
+    if (!isoDate) return '';
+    if (rule === 'same') return isoDate;
+    const [y, m] = isoDate.split('-').map(Number);
+    return isoUtc(new Date(Date.UTC(y, m - 1, 0)));
+  }
+
+  function effectiveRule(row) {
+    return row && (row.rule === 'same' || row.rule === 'prev') ? row.rule : defaultRule;
+  }
+
+  function effectiveSource(row) {
+    return row && (row.source === 'fbil' || row.source === 'blended') ? row.source : defaultSource;
+  }
+
+  function apiSourceParam(src) {
+    return src === 'fbil' ? 'fbil' : '';
+  }
+
+  function cacheKey(day, src) {
+    return `${day}|${src}`;
+  }
+
+  function getOwnRate(row, rule) {
+    if (!row || !row.own || typeof row.own !== 'object') return 0;
+    const v = Number(row.own[rule]);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  }
+
+  function makeEmptyRow() {
+    return { date: '', note: '', usd: '', rule: '', source: '', own: {}, locked: false, lockedDate: '', lockedRate: 0 };
+  }
+
+  function isRowEmpty(row) {
+    if (!row) return true;
+    const hasOwn = row.own && (Number(row.own.same) > 0 || Number(row.own.prev) > 0);
+    return !row.date && !row.note && (row.usd === '' || row.usd === null || row.usd === undefined) && !row.rule && !row.source && !hasOwn && !row.locked;
+  }
+
+  function normalizeRow(raw) {
+    if (!raw || typeof raw !== 'object') return makeEmptyRow();
+    const own = {};
+    if (raw.own && typeof raw.own === 'object') {
+      if (Number(raw.own.same) > 0) own.same = Number(raw.own.same);
+      if (Number(raw.own.prev) > 0) own.prev = Number(raw.own.prev);
+    }
+    const usdNum = raw.usd === '' || raw.usd === null || raw.usd === undefined ? '' : Number(raw.usd);
+    return {
+      date: parseDateInput(raw.date || ''),
+      note: String(raw.note || ''),
+      usd: Number.isFinite(usdNum) && usdNum > 0 ? usdNum : '',
+      rule: raw.rule === 'same' || raw.rule === 'prev' ? raw.rule : '',
+      source: raw.source === 'fbil' || raw.source === 'blended' ? raw.source : '',
+      own,
+      locked: Boolean(raw.locked && Number(raw.lockedRate) > 0),
+      lockedDate: raw.lockedDate ? String(raw.lockedDate) : '',
+      lockedRate: Number(raw.lockedRate) > 0 ? Number(raw.lockedRate) : 0
+    };
+  }
+
+  function trimTrailingEmpty(list) {
+    let end = list.length;
+    while (end > 0 && isRowEmpty(list[end - 1])) end--;
+    return list.slice(0, end);
+  }
+
+  function ensureRowIndex(r) {
+    while (rows.length <= r) rows.push(makeEmptyRow());
+  }
+
+  function displayRowCount() {
+    return Math.max(minRows, rows.length + EXTRA_TRAILING);
+  }
+
+  function rowSnapshot() {
+    return JSON.stringify({ rows: trimTrailingEmpty(rows), defaultRule, defaultSource });
+  }
+
+  function pushUndo() {
+    const snap = rowSnapshot();
+    if (undoStack[undoStack.length - 1] !== snap) {
+      undoStack.push(snap);
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+    }
+    redoStack = [];
+    updateHistoryButtons();
+  }
+
+  function restoreSnapshot(snap) {
+    const data = JSON.parse(snap);
+    rows = Array.isArray(data.rows) ? data.rows.map(normalizeRow) : [];
+    defaultRule = data.defaultRule === 'prev' ? 'prev' : 'same';
+    defaultSource = data.defaultSource === 'blended' ? 'blended' : 'fbil';
+    ruleSelectEl.value = defaultRule;
+    srcSelectEl.value = defaultSource;
+    saveAll();
+    renderBody();
+    scheduleFetches();
+    updateStats();
+    syncFormulaBar();
+    updateHistoryButtons();
+  }
+
+  function updateHistoryButtons() {
+    $('undo-btn').disabled = undoStack.length === 0;
+    $('redo-btn').disabled = redoStack.length === 0;
+  }
+
+  /* ---- Persistence ---- */
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (Array.isArray(saved)) rows = trimTrailingEmpty(saved.map(normalizeRow));
+    } catch (_) {
+      rows = [];
+    }
+    try {
+      const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+      if (prefs.defaultRule === 'prev' || prefs.defaultRule === 'same') defaultRule = prefs.defaultRule;
+      if (prefs.defaultSource === 'fbil' || prefs.defaultSource === 'blended') defaultSource = prefs.defaultSource;
+      if (Array.isArray(prefs.colWidths) && prefs.colWidths.length === COLS.length) {
+        colWidths = prefs.colWidths.map((w, i) => Math.max(58, Math.min(480, Number(w) || COLS[i].width)));
+      }
+    } catch (_) {}
+    ruleSelectEl.value = defaultRule;
+    srcSelectEl.value = defaultSource;
+  }
+
+  function setStatus(text, state = 'ok') {
+    saveStatusEl.textContent = text;
+    saveStatusEl.dataset.state = state;
+  }
+
+  function saveAll() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(trimTrailingEmpty(rows)));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ defaultRule, defaultSource, colWidths }));
+    } catch (_) {
+      setStatus('Storage full — export CSV', 'error');
+    }
+  }
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  /* ---- Rate fetching ---- */
+  function computeRowInfo(row) {
+    if (!row || !row.date) {
+      return { hasDate: false, rule: effectiveRule(row), src: effectiveSource(row), day: '', rateDate: '', rate: 0, own: getOwnRate(row, effectiveRule(row)), used: 0, loading: false, error: '', locked: false };
+    }
+    const rule = effectiveRule(row);
+    const src = effectiveSource(row);
+    const own = getOwnRate(row, rule);
+    const day = targetDate(row.date, rule);
+
+    if (row.locked && row.lockedRate > 0) {
+      return {
+        hasDate: true, rule, src, day,
+        rateDate: row.lockedDate || day,
+        rate: row.lockedRate,
+        own,
+        used: own || row.lockedRate,
+        loading: false,
+        error: '',
+        locked: true
+      };
+    }
+
+    if (row.date > todayIso()) {
+      return { hasDate: true, rule, src, day, rateDate: '', rate: 0, own, used: own, loading: false, error: 'Future date', locked: false };
+    }
+
+    const key = cacheKey(day, src);
+    if (rateResolved[key]) {
+      const hit = rateResolved[key];
+      return { hasDate: true, rule, src, day, rateDate: hit.date, rate: hit.rate, own, used: own || hit.rate, loading: false, error: '', locked: false };
+    }
+    if (rateErrors[key]) {
+      return { hasDate: true, rule, src, day, rateDate: '', rate: 0, own, used: own, loading: false, error: rateErrors[key], locked: false };
+    }
+    return { hasDate: true, rule, src, day, rateDate: '', rate: 0, own, used: own, loading: true, error: '', locked: false };
+  }
+
+  function fetchRate(day, src, force = false) {
+    const key = cacheKey(day, src);
+    if (force) {
+      delete rateCache[key];
+      delete rateResolved[key];
+      delete rateErrors[key];
+    }
+    if (!rateCache[key]) {
+      const [y, m, d] = day.split('-').map(Number);
+      const from = new Date(Date.UTC(y, m - 1, d - 14));
+      const prov = apiSourceParam(src);
+      const url = `${API_BASE}?base=USD&quotes=INR&from=${isoUtc(from)}&to=${day}${prov ? `&providers=${prov}` : ''}`;
+
+      rateCache[key] = fetch(url)
+        .then(r => {
+          if (!r.ok) throw Error(`Service error ${r.status}`);
+          return r.json();
+        })
+        .then(list => {
+          const hit = (Array.isArray(list) ? list : [])
+            .filter(x => x && x.quote === 'INR' && x.date <= day && typeof x.rate === 'number')
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .pop();
+          if (!hit) throw Error(`No ${src} rate — try ${src === 'fbil' ? 'blended' : 'fbil'}`);
+          rateResolved[key] = { date: hit.date, rate: hit.rate };
+          return rateResolved[key];
+        })
+        .catch(err => {
+          delete rateCache[key];
+          rateErrors[key] = err.message === 'Failed to fetch' ? 'Offline / unreachable' : err.message;
+          throw err;
+        });
+    }
+    return rateCache[key];
+  }
+
+  function scheduleFetches(force = false) {
+    const seq = ++renderSeq;
+    const needed = new Map();
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row || !row.date || row.locked || row.date > todayIso()) continue;
+      const day = targetDate(row.date, effectiveRule(row));
+      const src = effectiveSource(row);
+      const key = cacheKey(day, src);
+      if (force || (!rateResolved[key] && !rateErrors[key])) {
+        needed.set(key, { day, src });
+      }
+    }
+    if (!needed.size) {
+      updateLockButton();
+      return;
+    }
+
+    setStatus(`Fetching ${needed.size} rate${needed.size === 1 ? '' : 's'}…`, 'busy');
+    let pending = needed.size;
+    let hadErr = false;
+
+    needed.forEach(({ day, src }) => {
+      fetchRate(day, src, force)
+        .catch(() => { hadErr = true; })
+        .finally(() => {
+          if (seq !== renderSeq) return;
+          pending--;
+          refreshCalculatedCells();
+          updateStats();
+          syncFormulaBar();
+          if (pending === 0) {
+            setStatus(hadErr ? 'Some rates unavailable' : 'Saved locally', hadErr ? 'error' : 'ok');
+          }
+        });
+    });
+  }
+
+  /* ---- Table header & colgroup ---- */
+  function renderColgroup() {
+    colgroupEl.innerHTML = '';
+    const g = document.createElement('col');
+    g.className = 'gutter-col';
+    colgroupEl.appendChild(g);
+    COLS.forEach((col, i) => {
+      const el = document.createElement('col');
+      el.style.width = `${colWidths[i]}px`;
+      el.dataset.col = String(i);
+      colgroupEl.appendChild(el);
+    });
+  }
+
+  function renderHeader() {
+    theadEl.innerHTML = '';
+    const trLetters = document.createElement('tr');
+    trLetters.className = 'col-letters';
+
+    const corner = document.createElement('th');
+    corner.className = 'gutter-corner';
+    corner.scope = 'col';
+    corner.setAttribute('aria-label', 'Select all');
+    trLetters.appendChild(corner);
+
+    COLS.forEach((col, i) => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.dataset.colHeader = String(i);
+      if (col.sortable) th.title = `Click to sort by ${col.label}`;
+
+      const inner = document.createElement('div');
+      inner.className = 'col-letter-inner';
+      const txt = document.createElement('span');
+      txt.textContent = col.letter;
+      inner.appendChild(txt);
+      if (sortState.col === i) {
+        const ind = document.createElement('span');
+        ind.className = 'sort-ind';
+        ind.textContent = sortState.dir === 1 ? '▲' : '▼';
+        inner.appendChild(ind);
+      }
+      th.appendChild(inner);
+
+      const resizer = document.createElement('div');
+      resizer.className = 'col-resizer';
+      resizer.dataset.resize = String(i);
+      th.appendChild(resizer);
+      trLetters.appendChild(th);
+    });
+
+    const trLabels = document.createElement('tr');
+    trLabels.className = 'label-row';
+
+    const row1Num = document.createElement('th');
+    row1Num.className = 'row-num';
+    row1Num.textContent = '1';
+    trLabels.appendChild(row1Num);
+
+    COLS.forEach(col => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = col.label;
+      if (col.num) th.classList.add('num-col');
+      if (col.calc) th.classList.add('calc-col');
+      trLabels.appendChild(th);
+    });
+
+    theadEl.appendChild(trLetters);
+    theadEl.appendChild(trLabels);
+  }
+
+  /* ---- Body rendering ---- */
+  function selectionBounds() {
+    return {
+      r0: Math.min(anchor.r, active.r),
+      r1: Math.max(anchor.r, active.r),
+      c0: Math.min(anchor.c, active.c),
+      c1: Math.max(anchor.c, active.c)
+    };
+  }
+
+  function updateCellContent(td, r, c) {
+    const col = COLS[c];
+    const row = rows[r];
+    const sheetEmpty = trimTrailingEmpty(rows).length === 0;
+    const isHintRow = sheetEmpty && r === 0;
+
+    td.classList.remove('is-placeholder', 'is-error', 'is-loading', 'is-locked');
+    td.removeAttribute('title');
+
+    if (col.key === 'date') {
+      if (row && row.date) {
+        td.textContent = row.date;
+      } else if (isHintRow) {
+        td.textContent = '2025-03-15';
+        td.classList.add('is-placeholder');
+      } else {
+        td.textContent = '';
+      }
+      return;
+    }
+
+    if (col.key === 'note') {
+      if (row && row.note) {
+        td.textContent = row.note;
+        td.title = row.note;
+      } else if (isHintRow) {
+        td.textContent = 'Q1 vesting';
+        td.classList.add('is-placeholder');
+      } else {
+        td.textContent = '';
+      }
+      return;
+    }
+
+    if (col.key === 'usd') {
+      if (row && row.usd !== '' && row.usd > 0) {
+        td.textContent = fmtUsd(row.usd);
+      } else if (isHintRow) {
+        td.textContent = '$1,200.00';
+        td.classList.add('is-placeholder');
+      } else {
+        td.textContent = '';
+      }
+      return;
+    }
+
+    if (col.key === 'rule' || col.key === 'source') {
+      td.innerHTML = '';
+      if (!row || isRowEmpty(row)) return;
+      const eff = col.key === 'rule' ? effectiveRule(row) : effectiveSource(row);
+      const isCustom = Boolean(row[col.key]);
+      const chip = document.createElement('span');
+      chip.className = isCustom ? 'chip custom' : 'chip';
+      chip.textContent = eff;
+      td.appendChild(chip);
+      td.title = isCustom ? `Overridden for row ${r + 2}` : `Following toolbar default (${eff})`;
+      return;
+    }
+
+    const info = computeRowInfo(row);
+
+    if (col.key === 'own') {
+      const v = info.own;
+      td.textContent = v > 0 ? v.toFixed(4) : '';
+      return;
+    }
+
+    if (col.key === 'rateDate') {
+      if (!info.hasDate) { td.textContent = ''; return; }
+      if (info.locked) {
+        td.textContent = info.rateDate;
+        td.classList.add('is-locked');
+        td.title = 'Locked static value';
+      } else if (info.rateDate) {
+        td.textContent = info.rateDate;
+        if (info.rateDate !== info.day) td.title = `Holiday/weekend fallback from ${info.day}`;
+      } else if (info.loading) {
+        td.textContent = '…';
+        td.classList.add('is-loading');
+      } else {
+        td.textContent = '—';
+      }
+      return;
+    }
+
+    if (col.key === 'fetchedRate') {
+      if (!info.hasDate) { td.textContent = ''; return; }
+      if (info.locked) {
+        td.textContent = info.rate.toFixed(4);
+        td.classList.add('is-locked');
+        td.title = 'Locked static rate';
+      } else if (info.rate > 0) {
+        td.textContent = info.rate.toFixed(4);
+      } else if (info.loading) {
+        td.textContent = '…';
+        td.classList.add('is-loading');
+      } else if (info.error) {
+        td.textContent = info.error;
+        td.classList.add('is-error');
+        td.title = info.error;
+      } else {
+        td.textContent = '';
+      }
+      return;
+    }
+
+    if (col.key === 'rateUsed') {
+      td.textContent = info.used > 0 ? info.used.toFixed(4) : '';
+      if (info.own > 0) td.title = 'Using manual rate (col H)';
+      return;
+    }
+
+    if (col.key === 'inr') {
+      const usdVal = row && row.usd !== '' ? Number(row.usd) : 0;
+      if (usdVal > 0 && info.used > 0) {
+        td.textContent = fmtInr(usdVal * info.used);
+      } else {
+        td.textContent = '';
+      }
+    }
+  }
+
+  function renderBody() {
+    const total = displayRowCount();
+    tbodyEl.innerHTML = '';
+    const frag = document.createDocumentFragment();
+
+    for (let r = 0; r < total; r++) {
+      const tr = document.createElement('tr');
+      tr.dataset.row = String(r);
+
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.className = 'row-num';
+      th.dataset.rowHeader = String(r);
+      th.textContent = String(r + 2);
+      tr.appendChild(th);
+
+      for (let c = 0; c < COLS.length; c++) {
+        const col = COLS[c];
+        const td = document.createElement('td');
+        td.dataset.r = String(r);
+        td.dataset.c = String(c);
+        td.setAttribute('role', 'gridcell');
+        if (col.num) td.classList.add('num');
+        if (col.calc) td.classList.add('calc');
+        if (col.fillable) td.classList.add('fill-capable');
+        updateCellContent(td, r, c);
+        tr.appendChild(td);
+      }
+      frag.appendChild(tr);
+    }
+
+    tbodyEl.appendChild(frag);
+    paintSelection();
+    updateLockButton();
+  }
+
+  function refreshRow(r) {
+    const tr = tbodyEl.children[r];
+    if (!tr) return;
+    for (let c = 0; c < COLS.length; c++) {
+      if (editing && editing.r === r && editing.c === c) continue;
+      updateCellContent(tr.children[c + 1], r, c);
+    }
+  }
+
+  function refreshCalculatedCells() {
+    for (let r = 0; r < tbodyEl.children.length; r++) {
+      const tr = tbodyEl.children[r];
+      [5, 6, 8, 9].forEach(c => {
+        if (editing && editing.r === r && editing.c === c) return;
+        updateCellContent(tr.children[c + 1], r, c);
+      });
+    }
+  }
+
+  function paintSelection() {
+    const { r0, r1, c0, c1 } = selectionBounds();
+    const fillR0 = isDraggingFill ? Math.min(active.r, fillPreviewEndRow) : -1;
+    const fillR1 = isDraggingFill ? Math.max(active.r, fillPreviewEndRow) : -1;
+
+    // Header highlights
+    theadEl.querySelectorAll('th[data-col-header]').forEach(th => {
+      const c = Number(th.dataset.colHeader);
+      th.classList.toggle('is-active-col', c >= c0 && c <= c1);
+    });
+
+    for (let r = 0; r < tbodyEl.children.length; r++) {
+      const tr = tbodyEl.children[r];
+      const rowSelected = selectedRows.has(r);
+      tr.classList.toggle('is-row-selected', rowSelected);
+      tr.children[0].classList.toggle('is-active-row', (r >= r0 && r <= r1) || rowSelected);
+
+      for (let c = 0; c < COLS.length; c++) {
+        const td = tr.children[c + 1];
+        const inFill = isDraggingFill && c === active.c && r >= fillR0 && r <= fillR1;
+        const inSel = inFill || (r >= r0 && r <= r1 && c >= c0 && c <= c1 && !(r === active.r && c === active.c));
+        td.classList.toggle('in-selection', inSel);
+        td.classList.toggle('is-active', r === active.r && c === active.c);
+      }
+    }
+
+    updateSelectionCalc();
+  }
+
+  function cellNumericValue(r, c) {
+    const row = rows[r];
+    if (!row) return null;
+    const col = COLS[c];
+    if (col.key === 'usd') return row.usd !== '' && row.usd > 0 ? Number(row.usd) : null;
+    const info = computeRowInfo(row);
+    if (col.key === 'fetchedRate') return info.rate > 0 ? info.rate : null;
+    if (col.key === 'own') return info.own > 0 ? info.own : null;
+    if (col.key === 'rateUsed') return info.used > 0 ? info.used : null;
+    if (col.key === 'inr') {
+      const u = row.usd !== '' ? Number(row.usd) : 0;
+      return u > 0 && info.used > 0 ? u * info.used : null;
+    }
+    return null;
+  }
+
+  function updateSelectionCalc() {
+    const el = $('sel-calc');
+    const { r0, r1, c0, c1 } = selectionBounds();
+    const cellCount = (r1 - r0 + 1) * (c1 - c0 + 1);
+    if (cellCount <= 1) {
+      el.hidden = true;
+      return;
+    }
+    const nums = [];
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const v = cellNumericValue(r, c);
+        if (v !== null) nums.push(v);
+      }
+    }
+    if (nums.length < 2) {
+      el.hidden = true;
+      return;
+    }
+    const sum = nums.reduce((a, b) => a + b, 0);
+    const avg = sum / nums.length;
+    el.textContent = `Sum: ${sum.toLocaleString('en-IN', { maximumFractionDigits: 2 })} · Avg: ${avg.toLocaleString('en-IN', { maximumFractionDigits: 4 })} · Count: ${nums.length}`;
+    el.hidden = false;
+  }
+
+  function updateStats() {
+    let totalUsd = 0;
+    let totalInr = 0;
+    let missing = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row || !(row.usd > 0)) continue;
+      const info = computeRowInfo(row);
+      if (info.used > 0) {
+        totalUsd += row.usd;
+        totalInr += row.usd * info.used;
+      } else if (row.date) {
+        missing++;
+      }
+    }
+    $('stat-usd').textContent = fmtUsd(totalUsd);
+    $('stat-avg').textContent = totalUsd > 0 ? (totalInr / totalUsd).toFixed(4) : '–';
+    $('stat-inr').textContent = fmtInr(totalInr);
+    const missEl = $('stat-missing');
+    if (missing > 0) {
+      missEl.textContent = `${missing} missing rate`;
+      missEl.hidden = false;
+    } else {
+      missEl.hidden = true;
+    }
+  }
+
+  function updateLockButton() {
+    const dated = rows.filter(r => r && r.date);
+    const allLocked = dated.length > 0 && dated.every(r => r.locked);
+    lockBtnEl.setAttribute('aria-pressed', allLocked ? 'true' : 'false');
+    lockBtnEl.textContent = allLocked ? 'Unlock rates' : 'Lock rates';
+  }
+
+  /* ---- Formula bar ---- */
+  function cellFormulaOrRaw(r, c) {
+    const col = COLS[c];
+    const excelRow = r + 2;
+    const row = rows[r];
+    if (col.key === 'date') return row ? row.date : '';
+    if (col.key === 'note') return row ? row.note : '';
+    if (col.key === 'usd') return row && row.usd !== '' ? String(row.usd) : '';
+    if (col.key === 'rule') return row ? (row.rule || effectiveRule(row)) : '';
+    if (col.key === 'source') return row ? (row.source || effectiveSource(row)) : '';
+    if (col.key === 'own') {
+      const v = getOwnRate(row, effectiveRule(row));
+      return v > 0 ? String(v) : '';
+    }
+    const info = computeRowInfo(row);
+    if (col.key === 'rateDate') {
+      return info.locked ? `${info.rateDate} (locked static)` : `=USDINR_RATE_DATE(A${excelRow}, D${excelRow}, E${excelRow})`;
+    }
+    if (col.key === 'fetchedRate') {
+      return info.locked ? `${info.rate.toFixed(4)} (locked static)` : `=USDINR_RATE(A${excelRow}, D${excelRow}, E${excelRow})`;
+    }
+    if (col.key === 'rateUsed') return `=IF(H${excelRow}>0, H${excelRow}, G${excelRow})`;
+    if (col.key === 'inr') return `=IF(AND(C${excelRow}>0, I${excelRow}>0), C${excelRow}*I${excelRow}, "")`;
+    return '';
+  }
+
+  function syncFormulaBar() {
+    const col = COLS[active.c];
+    nameBoxEl.textContent = `${col.letter}${active.r + 2}`;
+    fxInputEl.readOnly = !col.editable;
+    fxInputEl.value = cellFormulaOrRaw(active.r, active.c);
+    fxDirty = false;
+  }
+
+  /* ---- Cell selection & editing ---- */
+  function selectCell(r, c, extend = false, scroll = true) {
+    const maxR = displayRowCount() - 1;
+    const nr = Math.max(0, Math.min(maxR, r));
+    const nc = Math.max(0, Math.min(COLS.length - 1, c));
+    active = { r: nr, c: nc };
+    if (!extend) {
+      anchor = { r: nr, c: nc };
+      selectedRows.clear();
+    }
+    paintSelection();
+    syncFormulaBar();
+    if (scroll) {
+      const tr = tbodyEl.children[nr];
+      const td = tr && tr.children[nc + 1];
+      if (td) td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  function setCellValue(r, c, rawValue, recordUndo = true) {
+    const col = COLS[c];
+    if (!col.editable) return false;
+    const text = String(rawValue ?? '').trim();
+
+    if (recordUndo) pushUndo();
+    ensureRowIndex(r);
+    const row = rows[r];
+
+    if (col.key === 'date') {
+      if (!text) {
+        row.date = '';
+        row.locked = false;
+        row.lockedDate = '';
+        row.lockedRate = 0;
+      } else {
+        const parsed = parseDateInput(text);
+        if (!parsed) {
+          showToast('Use YYYY-MM-DD (e.g. 2025-03-15)');
+          if (recordUndo) undoStack.pop();
+          updateHistoryButtons();
+          return false;
+        }
+        if (row.date !== parsed) {
+          row.date = parsed;
+          row.locked = false;
+          row.lockedDate = '';
+          row.lockedRate = 0;
+        }
+      }
+    } else if (col.key === 'note') {
+      row.note = String(rawValue ?? '').trim();
+    } else if (col.key === 'usd') {
+      if (!text) {
+        row.usd = '';
+      } else {
+        const num = parseNumber(text);
+        if (!Number.isFinite(num) || num <= 0) {
+          showToast('Amount must be a positive number');
+          if (recordUndo) undoStack.pop();
+          updateHistoryButtons();
+          return false;
+        }
+        row.usd = num;
+      }
+    } else if (col.key === 'rule') {
+      const norm = text.toLowerCase();
+      if (!norm) {
+        row.rule = '';
+      } else if (norm === 'same' || norm === 'prev') {
+        row.rule = norm;
+        if (row.locked) { row.locked = false; row.lockedDate = ''; row.lockedRate = 0; }
+      } else {
+        showToast('Rule must be "same" or "prev"');
+        if (recordUndo) undoStack.pop();
+        updateHistoryButtons();
+        return false;
+      }
+    } else if (col.key === 'source') {
+      const norm = text.toLowerCase();
+      if (!norm) {
+        row.source = '';
+      } else if (norm === 'fbil' || norm === 'blended') {
+        row.source = norm;
+        if (row.locked) { row.locked = false; row.lockedDate = ''; row.lockedRate = 0; }
+      } else {
+        showToast('Source must be "fbil" or "blended"');
+        if (recordUndo) undoStack.pop();
+        updateHistoryButtons();
+        return false;
+      }
+    } else if (col.key === 'own') {
+      const rule = effectiveRule(row);
+      row.own = row.own || {};
+      if (!text) {
+        delete row.own[rule];
+      } else {
+        const num = parseNumber(text);
+        if (!Number.isFinite(num) || num < 0) {
+          showToast('Rate must be a non-negative number');
+          if (recordUndo) undoStack.pop();
+          updateHistoryButtons();
+          return false;
+        }
+        if (num === 0) delete row.own[rule];
+        else row.own[rule] = num;
+      }
+    }
+
+    rows = trimTrailingEmpty(rows);
+    saveAll();
+    if (tbodyEl.children.length < displayRowCount()) {
+      renderBody();
+    } else {
+      refreshRow(r);
+      if (r !== 0 && isRowEmpty(rows[0])) refreshRow(0);
+    }
+    scheduleFetches();
+    updateStats();
+    syncFormulaBar();
+    updateLockButton();
+    return true;
+  }
+
+  function startEdit(r, c, initialChar = null) {
+    if (editing) commitEdit(0, 0);
+    const col = COLS[c];
+    if (!col.editable) {
+      showToast('Calculated column — edit A–E or enter SBI rate in H');
+      return;
+    }
+    const tr = tbodyEl.children[r];
+    if (!tr) return;
+    const td = tr.children[c + 1];
+    const row = rows[r];
+    const current =
+      col.key === 'date' ? (row ? row.date : '') :
+      col.key === 'note' ? (row ? row.note : '') :
+      col.key === 'usd' ? (row && row.usd !== '' ? String(row.usd) : '') :
+      col.key === 'rule' ? (row ? (row.rule || defaultRule) : defaultRule) :
+      col.key === 'source' ? (row ? (row.source || defaultSource) : defaultSource) :
+      (getOwnRate(row, effectiveRule(row)) > 0 ? String(getOwnRate(row, effectiveRule(row))) : '');
+
+    td.classList.add('is-editing');
+    td.innerHTML = '';
+
+    let editor;
+    if (col.choices) {
+      editor = document.createElement('select');
+      editor.className = 'cell-editor';
+      col.choices.forEach(ch => {
+        const opt = document.createElement('option');
+        opt.value = ch;
+        opt.textContent = ch;
+        editor.appendChild(opt);
+      });
+      editor.value = current;
+      editor.addEventListener('change', () => commitEdit(0, 0));
+    } else {
+      editor = document.createElement('input');
+      editor.className = col.num ? 'cell-editor num' : 'cell-editor';
+      editor.type = 'text';
+      editor.autocomplete = 'off';
+      editor.spellcheck = false;
+      if (col.key === 'date') editor.placeholder = 'YYYY-MM-DD';
+      editor.value = initialChar !== null ? initialChar : current;
+    }
+
+    editor.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitEdit(e.shiftKey ? -1 : 1, 0);
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        commitEdit(0, e.shiftKey ? -1 : 1);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelEdit();
+      }
+    });
+
+    editor.addEventListener('blur', () => {
+      if (editing && editing.editor === editor) commitEdit(0, 0);
+    });
+
+    td.appendChild(editor);
+    editing = { r, c, editor, td };
+    editor.focus();
+    if (editor.tagName === 'INPUT' && initialChar === null) {
+      editor.select();
+    }
+  }
+
+  function cancelEdit() {
+    if (!editing) return;
+    const { r, c, td } = editing;
+    editing = null;
+    td.classList.remove('is-editing');
+    updateCellContent(td, r, c);
+    gridScrollEl.focus();
+  }
+
+  function commitEdit(moveR, moveC) {
+    if (!editing) return;
+    const { r, c, editor, td } = editing;
+    const val = editor.value;
+    editing = null;
+    td.classList.remove('is-editing');
+    setCellValue(r, c, val, true);
+    updateCellContent(td, r, c);
+    if (moveR !== 0 || moveC !== 0) {
+      let nr = r + moveR;
+      let nc = c + moveC;
+      if (nc >= COLS.length) { nc = 0; nr++; }
+      if (nc < 0) { nc = COLS.length - 1; nr = Math.max(0, nr - 1); }
+      selectCell(nr, nc, false, true);
+      gridScrollEl.focus();
+    }
+  }
+
+  /* ---- Range operations ---- */
+  function clearSelection() {
+    if (selectedRows.size > 0) {
+      deleteSelectedRows();
+      return;
+    }
+    const { r0, r1, c0, c1 } = selectionBounds();
+    let changed = false;
+    pushUndo();
+    for (let r = r0; r <= r1; r++) {
+      if (!rows[r]) continue;
+      for (let c = c0; c <= c1; c++) {
+        if (!COLS[c].editable) continue;
+        const ok = setCellValue(r, c, '', false);
+        if (ok) changed = true;
+      }
+    }
+    if (!changed) undoStack.pop();
+    updateHistoryButtons();
+    renderBody();
+    updateStats();
+    syncFormulaBar();
+  }
+
+  function deleteSelectedRows() {
+    const indices = new Set(selectedRows);
+    if (indices.size === 0) {
+      const { r0, r1 } = selectionBounds();
+      for (let r = r0; r <= r1; r++) indices.add(r);
+    }
+    const sorted = [...indices].sort((a, b) => b - a);
+    if (!sorted.some(r => r < rows.length)) {
+      selectedRows.clear();
+      paintSelection();
+      return;
+    }
+    pushUndo();
+    sorted.forEach(r => {
+      if (r < rows.length) rows.splice(r, 1);
+    });
+    rows = trimTrailingEmpty(rows);
+    selectedRows.clear();
+    saveAll();
+    renderBody();
+    scheduleFetches();
+    updateStats();
+    syncFormulaBar();
+    showToast(`Deleted ${sorted.length} row${sorted.length === 1 ? '' : 's'}`);
+  }
+
+  function insertRowBelow() {
+    pushUndo();
+    const at = Math.min(rows.length, active.r + 1);
+    rows.splice(at, 0, makeEmptyRow());
+    saveAll();
+    renderBody();
+    selectCell(at, 0);
+  }
+
+  function sortByColumn(c) {
+    const col = COLS[c];
+    if (!col.sortable) return;
+    if (sortState.col === c) sortState.dir *= -1;
+    else sortState = { col: c, dir: 1 };
+
+    const populated = trimTrailingEmpty(rows);
+    if (populated.length <= 1) {
+      renderHeader();
+      return;
+    }
+    pushUndo();
+    const valOf = row => {
+      if (col.key === 'date') return row.date || '';
+      if (col.key === 'usd') return row.usd === '' ? null : Number(row.usd);
+      const info = computeRowInfo(row);
+      if (col.key === 'rateDate') return info.rateDate || '';
+      if (col.key === 'fetchedRate') return info.rate > 0 ? info.rate : null;
+      if (col.key === 'inr') return row.usd > 0 && info.used > 0 ? row.usd * info.used : null;
+      return '';
+    };
+
+    populated.sort((a, b) => {
+      const va = valOf(a);
+      const vb = valOf(b);
+      const emptyA = va === '' || va === null;
+      const emptyB = vb === '' || vb === null;
+      if (emptyA && emptyB) return 0;
+      if (emptyA) return 1;
+      if (emptyB) return -1;
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sortState.dir;
+      return String(va).localeCompare(String(vb)) * sortState.dir;
+    });
+
+    rows = populated;
+    saveAll();
+    renderHeader();
+    renderBody();
+    updateStats();
+    syncFormulaBar();
+  }
+
+  /* ---- Clipboard (TSV copy & TSV/CSV paste) ---- */
+  function formattedCellText(r, c) {
+    const row = rows[r];
+    if (!row) return '';
+    const col = COLS[c];
+    const info = computeRowInfo(row);
+    if (col.key === 'date') return row.date || '';
+    if (col.key === 'note') return row.note || '';
+    if (col.key === 'usd') return row.usd !== '' ? String(row.usd) : '';
+    if (col.key === 'rule') return row.rule || effectiveRule(row);
+    if (col.key === 'source') return row.source || effectiveSource(row);
+    if (col.key === 'rateDate') return info.rateDate || '';
+    if (col.key === 'fetchedRate') return info.rate > 0 ? info.rate.toFixed(4) : '';
+    if (col.key === 'own') return info.own > 0 ? info.own.toFixed(4) : '';
+    if (col.key === 'rateUsed') return info.used > 0 ? info.used.toFixed(4) : '';
+    if (col.key === 'inr') return row.usd > 0 && info.used > 0 ? (row.usd * info.used).toFixed(2) : '';
+    return '';
+  }
+
+  function handleCopy(e) {
+    const { r0, r1, c0, c1 } = selectionBounds();
+    const lines = [];
+    for (let r = r0; r <= r1; r++) {
+      const cells = [];
+      for (let c = c0; c <= c1; c++) cells.push(formattedCellText(r, c));
+      lines.push(cells.join('\t'));
+    }
+    e.clipboardData.setData('text/plain', lines.join('\n'));
+    e.preventDefault();
+    showToast(`Copied ${r1 - r0 + 1}×${c1 - c0 + 1} cell${(r1 - r0 + 1) * (c1 - c0 + 1) === 1 ? '' : 's'}`);
+  }
+
+  function handlePasteText(text, startR, startC) {
+    const rawLines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    while (rawLines.length && !rawLines[rawLines.length - 1].trim()) rawLines.pop();
+    if (!rawLines.length) return;
+
+    const isTsv = rawLines.some(l => l.includes('\t'));
+    pushUndo();
+    let count = 0;
+
+    rawLines.forEach((line, dr) => {
+      const parts = isTsv ? line.split('\t') : line.split(',');
+      parts.forEach((val, dc) => {
+        const c = startC + dc;
+        if (c >= COLS.length || !COLS[c].editable) return;
+        const clean = val.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"');
+        if (setCellValue(startR + dr, c, clean, false)) count++;
+      });
+    });
+
+    renderBody();
+    scheduleFetches();
+    updateStats();
+    syncFormulaBar();
+    showToast(`Pasted ${rawLines.length} row${rawLines.length === 1 ? '' : 's'} (${count} cell${count === 1 ? '' : 's'})`);
+  }
+
+  /* ---- Lock / Unlock / Refresh ---- */
+  function toggleLockRates() {
+    const dated = rows.filter(r => r && r.date);
+    if (!dated.length) {
+      showToast('Add at least one entry first');
+      return;
+    }
+    const allLocked = dated.every(r => r.locked);
+    pushUndo();
+    if (allLocked) {
+      rows.forEach(r => {
+        if (!r) return;
+        r.locked = false;
+        r.lockedDate = '';
+        r.lockedRate = 0;
+      });
+      saveAll();
+      renderBody();
+      scheduleFetches();
+      updateStats();
+      syncFormulaBar();
+      showToast('Switched to live rates');
+    } else {
+      let lockedCount = 0;
+      rows.forEach(r => {
+        if (!r || !r.date || r.locked) return;
+        const day = targetDate(r.date, effectiveRule(r));
+        const src = effectiveSource(r);
+        const hit = rateResolved[cacheKey(day, src)];
+        if (hit) {
+          r.locked = true;
+          r.lockedDate = hit.date;
+          r.lockedRate = hit.rate;
+          lockedCount++;
+        }
+      });
+      saveAll();
+      renderBody();
+      updateStats();
+      syncFormulaBar();
+      showToast(lockedCount ? `Locked ${lockedCount} rate${lockedCount === 1 ? '' : 's'} as static values` : 'Waiting for rates to load first');
+    }
+  }
+
+  /* ---- CSV Export ---- */
+  function exportCsv() {
+    const q = s => '"' + String(s).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
+    const populated = trimTrailingEmpty(rows).filter(r => r && r.date && r.usd > 0);
+    const lines = [['Received', 'Note', 'USD', 'Rule', 'Source', 'Rate date', 'Rate used', 'Rate type', 'INR']].concat(
+      populated.map(r => {
+        const info = computeRowInfo(r);
+        const rateType = info.own > 0 ? 'own' : (info.locked ? `${info.src}-locked` : info.src);
+        return [
+          r.date,
+          r.note,
+          r.usd,
+          info.rule,
+          info.src,
+          info.own > 0 ? info.day : info.rateDate,
+          info.used || '',
+          rateType,
+          info.used ? (r.usd * info.used).toFixed(2) : ''
+        ];
+      })
+    );
+    const url = URL.createObjectURL(new Blob([lines.map(l => l.map(q).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'usd-inr.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ---- Event wiring ---- */
+  tbodyEl.addEventListener('mousedown', e => {
+    const rh = e.target.closest('th[data-row-header]');
+    if (rh) {
+      const r = Number(rh.dataset.rowHeader);
+      if (editing) commitEdit(0, 0);
+      if (e.shiftKey) {
+        const lo = Math.min(active.r, r);
+        const hi = Math.max(active.r, r);
+        selectedRows.clear();
+        for (let i = lo; i <= hi; i++) selectedRows.add(i);
+      } else {
+        selectedRows = new Set([r]);
+      }
+      active = { r, c: 0 };
+      anchor = { r, c: COLS.length - 1 };
+      paintSelection();
+      syncFormulaBar();
+      gridScrollEl.focus();
+      return;
+    }
+
+    const td = e.target.closest('td[data-r]');
+    if (!td) return;
+    if (editing && editing.td === td) return;
+    if (editing) commitEdit(0, 0);
+    if (fxDirty && document.activeElement === fxInputEl) {
+      fxDirty = false;
+      setCellValue(active.r, active.c, fxInputEl.value, true);
+    }
+
+    const r = Number(td.dataset.r);
+    const c = Number(td.dataset.c);
+
+    // Fill handle drag on fillable columns
+    if (td.classList.contains('is-active') && td.classList.contains('fill-capable')) {
+      const rect = td.getBoundingClientRect();
+      if (e.clientX >= rect.right - 9 && e.clientY >= rect.bottom - 9) {
+        e.preventDefault();
+        isDraggingFill = true;
+        fillPreviewEndRow = r;
+        paintSelection();
+        return;
+      }
+    }
+
+    e.preventDefault();
+    isDraggingSel = true;
+    selectCell(r, c, e.shiftKey, false);
+    gridScrollEl.focus();
   });
-  $('bulk').value=bad.join('\n');
-  $('bulkMsg').textContent=bad.length?'These lines need a past date as YYYY-MM-DD and an amount without commas.':'';
-  render();
-};
-$('rule').onchange=$('src').onchange=render;
-$('rows').onchange=e=>{
-  const i=e.target.dataset.own;
-  if(i===undefined)return;
-  const it=table[i].it;
-  it.own=it.own||{};
-  it.own[$('rule').value]=+e.target.value||0;
-  render();
-};
-$('rows').onclick=e=>{
-  const i=e.target.dataset.del;
-  if(i===undefined)return;
-  items=items.filter(x=>x!==table[i].it);
-  render();
-};
-let armed;
-$('clear').onclick=e=>{
-  const b=e.target;
-  if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Clear all'},3000);b.textContent='Click again to clear';return}
-  clearTimeout(armed);armed=0;b.textContent='Clear all';items=[];render();
-};
-$('csv').onclick=()=>{
-  const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
-  const lines=[['Received','Note','USD','Rate date','Rate used','Rate type','INR']].concat(table.map(r=>[r.it.date,r.it.note,r.it.usd,r.own?target(r.it.date):r.day,r.used||'',r.own?'own':($('src').value||'blended'),r.used?(r.it.usd*r.used).toFixed(2):'']));
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([lines.map(l=>l.map(q).join(',')).join('\n')],{type:'text/csv'}));
-  a.download='usd-inr.csv';
-  a.click();
-};
-render();
+
+  tbodyEl.addEventListener('mouseover', e => {
+    if (!isDraggingSel && !isDraggingFill) return;
+    const td = e.target.closest('td[data-r]');
+    if (!td) return;
+    const r = Number(td.dataset.r);
+    const c = Number(td.dataset.c);
+    if (isDraggingFill) {
+      fillPreviewEndRow = r;
+      paintSelection();
+    } else if (isDraggingSel) {
+      active = { r, c };
+      paintSelection();
+      syncFormulaBar();
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (isDraggingFill) {
+      const c = active.c;
+      const srcVal =
+        COLS[c].key === 'rule' ? (rows[active.r] ? (rows[active.r].rule || defaultRule) : defaultRule) :
+        COLS[c].key === 'source' ? (rows[active.r] ? (rows[active.r].source || defaultSource) : defaultSource) :
+        (getOwnRate(rows[active.r], effectiveRule(rows[active.r])) || '');
+      const r0 = Math.min(active.r, fillPreviewEndRow);
+      const r1 = Math.max(active.r, fillPreviewEndRow);
+      isDraggingFill = false;
+      fillPreviewEndRow = -1;
+      if (r1 > r0) {
+        pushUndo();
+        for (let r = r0; r <= r1; r++) {
+          if (r === active.r) continue;
+          setCellValue(r, c, srcVal, false);
+        }
+        renderBody();
+        scheduleFetches();
+        updateStats();
+        syncFormulaBar();
+        showToast(`Filled ${r1 - r0} cell${r1 - r0 === 1 ? '' : 's'}`);
+      } else {
+        paintSelection();
+      }
+    }
+    isDraggingSel = false;
+  });
+
+  tbodyEl.addEventListener('dblclick', e => {
+    const td = e.target.closest('td[data-r]');
+    if (!td) return;
+    const r = Number(td.dataset.r);
+    const c = Number(td.dataset.c);
+    selectCell(r, c, false, false);
+    startEdit(r, c);
+  });
+
+  // Column sorting & resizing
+  theadEl.addEventListener('mousedown', e => {
+    const resizer = e.target.closest('[data-resize]');
+    if (!resizer) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const colIdx = Number(resizer.dataset.resize);
+    const startX = e.clientX;
+    const startW = colWidths[colIdx];
+    resizer.classList.add('is-dragging');
+    const colEl = colgroupEl.querySelector(`col[data-col="${colIdx}"]`);
+
+    const onMove = ev => {
+      const nw = Math.max(58, Math.min(480, startW + ev.clientX - startX));
+      colWidths[colIdx] = nw;
+      if (colEl) colEl.style.width = `${nw}px`;
+    };
+    const onUp = () => {
+      resizer.classList.remove('is-dragging');
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      saveAll();
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  });
+
+  theadEl.addEventListener('click', e => {
+    if (e.target.closest('[data-resize]')) return;
+    if (e.target.closest('.gutter-corner')) {
+      const last = Math.max(0, trimTrailingEmpty(rows).length - 1);
+      anchor = { r: 0, c: 0 };
+      active = { r: last, c: COLS.length - 1 };
+      selectedRows.clear();
+      paintSelection();
+      gridScrollEl.focus();
+      return;
+    }
+    const th = e.target.closest('th[data-col-header]');
+    if (th) sortByColumn(Number(th.dataset.colHeader));
+  });
+
+  // Keyboard navigation & direct typing
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('dialog') || e.target === fxInputEl || e.target.tagName === 'SELECT' || editing) return;
+    if ($('ext-menu').matches(':popover-open')) return;
+
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) $('redo-btn').click();
+      else $('undo-btn').click();
+      return;
+    }
+    if (mod && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      $('redo-btn').click();
+      return;
+    }
+    if (mod && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      const last = Math.max(0, trimTrailingEmpty(rows).length - 1);
+      anchor = { r: 0, c: 0 };
+      active = { r: last, c: COLS.length - 1 };
+      selectedRows.clear();
+      paintSelection();
+      return;
+    }
+
+    if (e.key === 'ArrowDown') { e.preventDefault(); selectCell(active.r + 1, active.c, e.shiftKey); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); selectCell(active.r - 1, active.c, e.shiftKey); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); selectCell(active.r, active.c + 1, e.shiftKey); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); selectCell(active.r, active.c - 1, e.shiftKey); return; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      let nr = active.r;
+      let nc = active.c + (e.shiftKey ? -1 : 1);
+      if (nc >= COLS.length) { nc = 0; nr++; }
+      if (nc < 0) { nc = COLS.length - 1; nr = Math.max(0, nr - 1); }
+      selectCell(nr, nc, false);
+      return;
+    }
+    if (e.key === 'Enter' || e.key === 'F2') {
+      e.preventDefault();
+      startEdit(active.r, active.c);
+      return;
+    }
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      clearSelection();
+      return;
+    }
+    if (!mod && !e.altKey && e.key.length === 1) {
+      e.preventDefault();
+      startEdit(active.r, active.c, COLS[active.c].choices ? null : e.key);
+    }
+  });
+
+  document.addEventListener('copy', e => {
+    if (editing || e.target === fxInputEl || e.target.closest('dialog')) return;
+    handleCopy(e);
+  });
+
+  document.addEventListener('paste', e => {
+    if (editing || e.target === fxInputEl || e.target.closest('dialog')) return;
+    const text = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
+    if (!text) return;
+    e.preventDefault();
+    handlePasteText(text, active.r, active.c);
+  });
+
+  // Formula bar commit
+  let fxDirty = false;
+  fxInputEl.addEventListener('input', () => {
+    if (!fxInputEl.readOnly) fxDirty = true;
+  });
+  fxInputEl.addEventListener('blur', () => {
+    if (!fxInputEl.readOnly && fxDirty) {
+      fxDirty = false;
+      setCellValue(active.r, active.c, fxInputEl.value, true);
+    }
+  });
+  fxInputEl.addEventListener('keydown', e => {
+    if (fxInputEl.readOnly) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      fxDirty = false;
+      setCellValue(active.r, active.c, fxInputEl.value, true);
+      selectCell(active.r + 1, active.c, false);
+      gridScrollEl.focus();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      fxDirty = false;
+      syncFormulaBar();
+      gridScrollEl.focus();
+    }
+  });
+
+  // Toolbar controls
+  $('undo-btn').onclick = () => {
+    if (!undoStack.length) return;
+    redoStack.push(rowSnapshot());
+    restoreSnapshot(undoStack.pop());
+  };
+
+  $('redo-btn').onclick = () => {
+    if (!redoStack.length) return;
+    undoStack.push(rowSnapshot());
+    restoreSnapshot(redoStack.pop());
+  };
+
+  ruleSelectEl.onchange = () => {
+    pushUndo();
+    defaultRule = ruleSelectEl.value === 'prev' ? 'prev' : 'same';
+    saveAll();
+    renderBody();
+    scheduleFetches();
+    updateStats();
+    syncFormulaBar();
+  };
+
+  srcSelectEl.onchange = () => {
+    pushUndo();
+    defaultSource = srcSelectEl.value === 'blended' ? 'blended' : 'fbil';
+    saveAll();
+    renderBody();
+    scheduleFetches();
+    updateStats();
+    syncFormulaBar();
+  };
+
+  lockBtnEl.onclick = toggleLockRates;
+
+  $('refresh-btn').onclick = () => {
+    scheduleFetches(true);
+    showToast('Refreshing rates…');
+  };
+
+  $('add-row-btn').onclick = insertRowBelow;
+  $('del-row-btn').onclick = deleteSelectedRows;
+  $('tab-add-row').onclick = () => {
+    const start = displayRowCount();
+    minRows = start + 5;
+    renderBody();
+    selectCell(start, 0);
+  };
+
+  // Position Extensions popover right under its trigger button
+  const extMenu = $('ext-menu');
+  const extBtn = $('ext-btn');
+  function positionExtMenu() {
+    const r = extBtn.getBoundingClientRect();
+    const menuW = extMenu.offsetWidth || 248;
+    const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, r.right - menuW));
+    extMenu.style.top = `${r.bottom + 6}px`;
+    extMenu.style.left = `${left}px`;
+  }
+  extMenu.addEventListener('toggle', e => {
+    if (e.newState === 'open') positionExtMenu();
+  });
+  window.addEventListener('resize', () => {
+    if (extMenu.matches(':popover-open')) positionExtMenu();
+  });
+
+  $('csv-btn').onclick = exportCsv;
+
+  // Dialogs (native <dialog> + closedby fallback)
+  const bulkDialog = $('bulk-dialog');
+  const clearDialog = $('clear-dialog');
+
+  function addLightDismissFallback(dialog) {
+    if ('closedBy' in HTMLDialogElement.prototype) return;
+    let downOutside = false;
+    const isOutside = ev => {
+      const rect = dialog.getBoundingClientRect();
+      return ev.clientX < rect.left || ev.clientX > rect.right || ev.clientY < rect.top || ev.clientY > rect.bottom;
+    };
+    dialog.addEventListener('pointerdown', ev => { downOutside = isOutside(ev); });
+    dialog.addEventListener('pointerup', ev => { if (downOutside && isOutside(ev)) dialog.close(); });
+  }
+  addLightDismissFallback(bulkDialog);
+  addLightDismissFallback(clearDialog);
+
+  $('open-bulk').onclick = () => {
+    $('bulk-err').textContent = '';
+    bulkDialog.showModal();
+  };
+
+  $('bulk-submit').onclick = () => {
+    const lines = $('bulk-text').value.split('\n').filter(l => l.trim());
+    const bad = [];
+    const added = [];
+    lines.forEach(line => {
+      const parts = line.includes('\t') ? line.split('\t').map(s => s.trim()) : line.split(',').map(s => s.trim());
+      const date = parseDateInput(parts[0]);
+      const amt = parseNumber(parts[1]);
+      const note = parts.slice(2).join(', ');
+      if (date && Number.isFinite(amt) && amt > 0) {
+        added.push({ ...makeEmptyRow(), date, usd: amt, note });
+      } else {
+        bad.push(line);
+      }
+    });
+    if (added.length) {
+      pushUndo();
+      rows = trimTrailingEmpty(rows).concat(added);
+      saveAll();
+      renderBody();
+      scheduleFetches();
+      updateStats();
+      syncFormulaBar();
+    }
+    $('bulk-text').value = bad.join('\n');
+    if (bad.length) {
+      $('bulk-err').textContent = `${bad.length} line(s) need YYYY-MM-DD and a positive amount.`;
+    } else {
+      $('bulk-err').textContent = '';
+      bulkDialog.close();
+      showToast(`Added ${added.length} entr${added.length === 1 ? 'y' : 'ies'}`);
+    }
+  };
+
+  $('clear-btn').onclick = () => clearDialog.showModal();
+  clearDialog.addEventListener('close', () => {
+    const choice = clearDialog.returnValue;
+    clearDialog.returnValue = '';
+    if (choice === 'clear') {
+      pushUndo();
+      rows = [];
+      saveAll();
+      renderBody();
+      updateStats();
+      selectCell(0, 0);
+      showToast('Sheet cleared');
+    }
+  });
+
+  /* ---- Init ---- */
+  loadState();
+  renderColgroup();
+  renderHeader();
+  renderBody();
+  scheduleFetches();
+  updateStats();
+  syncFormulaBar();
+  updateHistoryButtons();
+})();
 </script>
 </body>
 </html>
