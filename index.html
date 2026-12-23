@@ -661,6 +661,10 @@ table.sheet {
   flex: none;
 }
 
+.stat-pill[hidden] {
+  display: none;
+}
+
 .stat-pill {
   display: inline-flex;
   align-items: baseline;
@@ -1679,7 +1683,7 @@ dialog textarea:focus {
       if (info.used > 0) {
         totalUsd += row.usd;
         totalInr += row.usd * info.used;
-      } else if (row.date) {
+      } else if (row.date && !info.loading) {
         missing++;
       }
     }
@@ -1900,7 +1904,7 @@ dialog textarea:focus {
       editor.autocomplete = 'off';
       editor.spellcheck = false;
       if (col.key === 'date') editor.placeholder = 'YYYY-MM-DD';
-      editor.value = initialChar !== null ? initialChar : current;
+      editor.value = initialChar !== null ? '' : current;
     }
 
     editor.addEventListener('keydown', e => {
@@ -1924,8 +1928,17 @@ dialog textarea:focus {
     td.appendChild(editor);
     editing = { r, c, editor, td };
     editor.focus();
-    if (editor.tagName === 'INPUT' && initialChar === null) {
-      editor.select();
+    if (editor.tagName === 'INPUT') {
+      if (initialChar !== null) {
+        const expected = initialChar;
+        setTimeout(() => {
+          if (editing && editing.editor === editor && editor.value === '') {
+            editor.value = expected;
+          }
+        }, 0);
+      } else {
+        editor.select();
+      }
     }
   }
 
@@ -2387,8 +2400,13 @@ dialog textarea:focus {
       return;
     }
     if (!mod && !e.altKey && e.key.length === 1) {
-      e.preventDefault();
-      startEdit(active.r, active.c, COLS[active.c].choices ? null : e.key);
+      const col = COLS[active.c];
+      if (col.choices || !col.editable) {
+        e.preventDefault();
+        startEdit(active.r, active.c, null);
+      } else {
+        startEdit(active.r, active.c, e.key);
+      }
     }
   });
 
