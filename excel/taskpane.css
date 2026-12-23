@@ -1,0 +1,142 @@
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --ink: #000;
+  --soft: #555;
+  --rule: #d4d4d4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #000;
+    --ink: #fff;
+    --soft: #aaa;
+    --rule: #333;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.45 'EB Garamond', Georgia, serif;
+}
+
+h1 {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.05;
+  margin: 0 0 4px;
+}
+
+.sub {
+  font-style: italic;
+  color: var(--soft);
+  font-size: 13px;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 3px double var(--ink);
+}
+
+section { margin-bottom: 18px; }
+
+label {
+  display: grid;
+  gap: 2px;
+  color: var(--soft);
+  font-size: 13px;
+  font-style: italic;
+  margin-bottom: 10px;
+}
+
+input, select, textarea {
+  width: 100%;
+  font: inherit;
+  font-style: normal;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 4px 2px;
+}
+
+textarea {
+  min-height: 86px;
+  border: 1px solid var(--rule);
+  padding: 6px;
+  margin-top: 4px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  font: inherit;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  padding: 7px 12px;
+  margin-bottom: 8px;
+}
+
+button:hover, button.main {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--soft);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 16px 0;
+}
+
+.note {
+  font-style: italic;
+  color: var(--soft);
+  font-size: 12.5px;
+  margin: 10px 0 0;
+}
+
+.status {
+  font-style: italic;
+  font-size: 13px;
+  min-height: 18px;
+  margin-top: 4px;
+}
+
+.err {
+  text-decoration: underline wavy;
+}
+
+code {
+  font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+}

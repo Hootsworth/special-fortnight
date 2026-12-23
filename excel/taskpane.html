@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dollar journal — Excel</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="taskpane.css">
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="functions.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Dollar journal</h1>
+    <p class="sub">USD to INR ledger for accounting.</p>
+
+    <section>
+      <button id="tpl" type="button">Insert ledger template</button>
+    </section>
+
+    <section>
+      <form id="add">
+        <div class="grid2">
+          <label>Date received<input type="date" id="d" required></label>
+          <label>Amount in USD<input type="number" id="a" step="0.01" min="0.01" required></label>
+        </div>
+        <label>Note<input id="n" placeholder="Q1 vesting"></label>
+        <div class="grid2">
+          <label>Which day’s rate
+            <select id="rule">
+              <option value="same">Date received</option>
+              <option value="prev">Prev. month end</option>
+            </select>
+          </label>
+          <label>Rate source
+            <select id="src">
+              <option value="fbil">FBIL (India)</option>
+              <option value="blended">Blended</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2">
+          <label>Your own rate<input type="number" id="own" step="0.0001" min="0" placeholder="Optional"></label>
+          <label>Save rates as
+            <select id="mode">
+              <option value="static">Static values</option>
+              <option value="formula">Live formulas</option>
+            </select>
+          </label>
+        </div>
+        <button class="main" type="submit">Add entry to sheet</button>
+      </form>
+
+      <details>
+        <summary>Paste many at once</summary>
+        <textarea id="bulk" placeholder="YYYY-MM-DD, amount, note&#10;2025-03-15, 1200, Q1 vesting"></textarea>
+        <button id="addBulk" type="button">Add all lines</button>
+      </details>
+    </section>
+
+    <hr>
+
+    <section>
+      <button id="fillMissing" type="button">Fill missing rates (static)</button>
+      <button id="refreshAll" type="button">Refresh all rates (static)</button>
+      <button id="toFormula" type="button">Use live formulas in F:G</button>
+      <div id="status" class="status" role="status"></div>
+    </section>
+
+    <p class="note">
+      Custom functions:<br>
+      <code>=DOLLARJOURNAL.RATE(A5, D5, E5)</code><br>
+      <code>=DOLLARJOURNAL.RATE_DATE(A5, D5, E5)</code><br>
+      <code>=DOLLARJOURNAL.CONVERT(C5, A5, D5, E5, H5)</code>
+    </p>
+    <p class="note">For tax filing, Indian rules use the SBI TT buying rate. Enter it in column H (“Your own rate”).</p>
+  </main>
+  <script src="taskpane.js"></script>
+</body>
+</html>

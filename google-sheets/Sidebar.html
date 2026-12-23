@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fff;--ink:#000;--soft:#555;--rule:#d4d4d4}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 16px;background:var(--paper);color:var(--ink);font:15px/1.45 'EB Garamond',Georgia,serif}
+h1{font-size:28px;font-weight:500;line-height:1.05;margin:0 0 4px}
+.sub{font-style:italic;color:var(--soft);font-size:13px;margin:0 0 16px;padding-bottom:12px;border-bottom:3px double var(--ink)}
+section{margin-bottom:18px}
+label{display:grid;gap:2px;color:var(--soft);font-size:13px;font-style:italic;margin-bottom:10px}
+input,select,textarea{width:100%;font:inherit;font-style:normal;font-size:15px;color:var(--ink);background:var(--paper);border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:4px 2px}
+textarea{min-height:84px;border:1px solid var(--rule);padding:6px;margin-top:4px;resize:vertical}
+button{width:100%;font:inherit;cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--ink);padding:7px 12px;margin-bottom:8px}
+button:hover,button.main{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.5;cursor:wait}
+summary{cursor:pointer;color:var(--soft);font-style:italic;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+hr{border:0;border-top:1px solid var(--rule);margin:16px 0}
+.note{font-style:italic;color:var(--soft);font-size:12.5px;margin:8px 0 0}
+.status{font-style:italic;font-size:13px;min-height:18px;margin-top:4px}
+.err{text-decoration:underline wavy}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+</head>
+<body>
+<h1>Dollar journal</h1>
+<p class="sub">USD to INR ledger for accounting.</p>
+
+<section>
+  <button id="tpl" type="button">Insert ledger template</button>
+</section>
+
+<section>
+  <form id="add">
+    <div class="grid2">
+      <label>Date received<input type="date" id="d" required></label>
+      <label>Amount in USD<input type="number" id="a" step="0.01" min="0.01" required></label>
+    </div>
+    <label>Note<input id="n" placeholder="Q1 vesting"></label>
+    <div class="grid2">
+      <label>Which day’s rate
+        <select id="rule">
+          <option value="same">Date received</option>
+          <option value="prev">Prev. month end</option>
+        </select>
+      </label>
+      <label>Rate source
+        <select id="src">
+          <option value="fbil">FBIL (India)</option>
+          <option value="blended">Blended</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid2">
+      <label>Your own rate<input type="number" id="own" step="0.0001" min="0" placeholder="Optional"></label>
+      <label>Save rates as
+        <select id="mode">
+          <option value="static">Static values</option>
+          <option value="formula">Live formulas</option>
+        </select>
+      </label>
+    </div>
+    <button class="main" id="addBtn" type="submit">Add entry to sheet</button>
+  </form>
+
+  <details>
+    <summary>Paste many at once</summary>
+    <textarea id="bulk" placeholder="YYYY-MM-DD, amount, note&#10;2025-03-15, 1200, Q1 vesting"></textarea>
+    <button id="addBulk" type="button">Add all lines</button>
+  </details>
+</section>
+
+<hr>
+
+<section>
+  <button id="fillMissing" type="button">Fill missing rates (static)</button>
+  <button id="refreshAll" type="button">Refresh all rates (static)</button>
+  <button id="toFormula" type="button">Use live formulas in F:G</button>
+  <div id="status" class="status" role="status"></div>
+</section>
+
+<p class="note">
+  Custom functions:<br>
+  <code>=USDINR_RATE(A5, D5, E5)</code><br>
+  <code>=USDINR_RATE_DATE(A5, D5, E5)</code><br>
+  <code>=USDINR_CONVERT(C5, A5, D5, E5, H5)</code>
+</p>
+<p class="note">For tax filing, Indian rules use the SBI TT buying rate. Enter it in column H (“Your own rate”).</p>
+
+<script>
+const $ = id => document.getElementById(id);
+const iso = d => d.toISOString().slice(0, 10);
+const now = new Date();
+$('d').max = iso(new Date(now - now.getTimezoneOffset() * 60000));
+
+function setStatus(msg, isErr) {
+  const el = $('status');
+  el.textContent = msg;
+  el.className = isErr ? 'status err' : 'status';
+}
+
+function setBusy(busy) {
+  document.querySelectorAll('button').forEach(b => { b.disabled = busy; });
+}
+
+function callServer(fn, args, onOk) {
+  setBusy(true);
+  setStatus('Working…');
+  google.script.run
+    .withSuccessHandler(res => {
+      setBusy(false);
+      onOk(res);
+    })
+    .withFailureHandler(err => {
+      setBusy(false);
+      setStatus(err && err.message ? err.message : String(err), true);
+    })[fn].apply(null, args || []);
+}
+
+$('tpl').onclick = () => callServer('insertLedgerTemplate', [], name => {
+  setStatus('Ready on sheet “' + name + '”.');
+});
+
+$('add').onsubmit = e => {
+  e.preventDefault();
+  const entry = {
+    date: $('d').value,
+    usd: Number($('a').value),
+    note: $('n').value.trim(),
+    rule: $('rule').value,
+    source: $('src').value,
+    ownRate: $('own').value ? Number($('own').value) : ''
+  };
+  callServer('addEntries', [[entry], $('mode').value], res => {
+    if (res.added) {
+      $('a').value = '';
+      $('n').value = '';
+      $('own').value = '';
+    }
+    if (res.errors && res.errors.length) {
+      setStatus('Added ' + res.added + '; ' + res.errors.join(' '), true);
+    } else {
+      setStatus('Added ' + res.added + ' entry to “' + res.sheet + '”.');
+    }
+  });
+};
+
+$('addBulk').onclick = () => {
+  const lines = $('bulk').value.split('\n').filter(l => l.trim());
+  const entries = [];
+  const bad = [];
+  const maxDate = $('d').max;
+  for (const line of lines) {
+    const parts = line.split(/[,\t]/).map(s => s.trim());
+    const date = parts[0];
+    const amt = Number(parts[1]);
+    const note = parts.slice(2).join(', ');
+    const d = new Date(date + 'T00:00:00Z');
+    const valid = /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(d) && iso(d) === date && date <= maxDate && amt > 0;
+    if (valid) {
+      entries.push({ date, usd: amt, note, rule: $('rule').value, source: $('src').value, ownRate: '' });
+    } else {
+      bad.push(line);
+    }
+  }
+  if (!entries.length) {
+    setStatus('Lines need a past YYYY-MM-DD date and an amount without commas.', true);
+    return;
+  }
+  callServer('addEntries', [entries, $('mode').value], res => {
+    $('bulk').value = bad.join('\n');
+    const notes = [];
+    if (bad.length) notes.push(bad.length + ' invalid line(s) kept above.');
+    if (res.errors && res.errors.length) notes.push(res.errors.join(' '));
+    setStatus('Added ' + res.added + ' entry(ies).' + (notes.length ? ' ' + notes.join(' ') : ''), notes.length > 0);
+  });
+};
+
+$('fillMissing').onclick = () => callServer('refreshLedgerRates', [false], res => {
+  setStatus(
+    'Updated ' + res.updated + ' row(s).' + (res.errors.length ? ' ' + res.errors.join(' ') : ''),
+    res.errors.length > 0
+  );
+});
+
+$('refreshAll').onclick = () => callServer('refreshLedgerRates', [true], res => {
+  setStatus(
+    'Refreshed ' + res.updated + ' row(s).' + (res.errors.length ? ' ' + res.errors.join(' ') : ''),
+    res.errors.length > 0
+  );
+});
+
+$('toFormula').onclick = () => callServer('convertLedgerToFormulas', [], count => {
+  setStatus('Converted ' + count + ' row(s) to live formulas.');
+});
+</script>
+</body>
+</html>

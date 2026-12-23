@@ -1,0 +1,113 @@
+{
+  "functions": [
+    {
+      "id": "RATE",
+      "name": "RATE",
+      "description": "Returns the INR per USD exchange rate on or before the target date.",
+      "helpUrl": "https://github.com/Hootsworth/special-fortnight",
+      "parameters": [
+        {
+          "name": "date",
+          "description": "Date received (Excel date cell or YYYY-MM-DD text).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rule",
+          "description": "Optional: \"same\" (default) or \"prev\" (last day of previous month).",
+          "type": "string",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "source",
+          "description": "Optional: \"fbil\" (default, India reference rate) or \"blended\".",
+          "type": "string",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RATE_DATE",
+      "name": "RATE_DATE",
+      "description": "Returns the published rate date (YYYY-MM-DD) used for the lookup.",
+      "helpUrl": "https://github.com/Hootsworth/special-fortnight",
+      "parameters": [
+        {
+          "name": "date",
+          "description": "Date received (Excel date cell or YYYY-MM-DD text).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rule",
+          "description": "Optional: \"same\" (default) or \"prev\" (last day of previous month).",
+          "type": "string",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "source",
+          "description": "Optional: \"fbil\" (default, India reference rate) or \"blended\".",
+          "type": "string",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONVERT",
+      "name": "CONVERT",
+      "description": "Converts a USD amount to INR using the date's rate or an optional manual override.",
+      "helpUrl": "https://github.com/Hootsworth/special-fortnight",
+      "parameters": [
+        {
+          "name": "usd",
+          "description": "Amount in USD.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "date",
+          "description": "Date received (Excel date cell or YYYY-MM-DD text).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rule",
+          "description": "Optional: \"same\" (default) or \"prev\" (last day of previous month).",
+          "type": "string",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "source",
+          "description": "Optional: \"fbil\" (default, India reference rate) or \"blended\".",
+          "type": "string",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "ownRate",
+          "description": "Optional manual override rate (for example, SBI TT buying rate).",
+          "type": "any",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
