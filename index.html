@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dollar journal: USD to INR by date</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#fff;--ink:#000;--soft:#555;--rule:#d4d4d4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#000;--ink:#fff;--soft:#aaa;--rule:#333}}
+*{box-sizing:border-box}
+body{margin:0;padding:48px 20px;background:var(--paper);color:var(--ink);font:17px/1.55 'EB Garamond',Georgia,serif}
+main{max-width:860px;margin:auto}
+h1{font-size:clamp(38px,7vw,60px);font-weight:500;line-height:1;margin:0 0 10px;text-align:center}
+main>p{text-align:center;font-style:italic;color:var(--soft);margin:0 0 32px;padding-bottom:24px;border-bottom:3px double var(--ink)}
+section{margin-bottom:32px}
+section p{color:var(--soft);font-style:italic;font-size:15px;max-width:68ch}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--paper);border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:6px 2px}
+textarea{width:100%;min-height:96px;margin:10px 0;border:1px solid var(--rule);padding:8px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--ink);padding:6px 16px}
+button:hover,button.main{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+summary{cursor:pointer;color:var(--soft);font-style:italic}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:end;margin-bottom:18px}
+label{display:grid;gap:2px;color:var(--soft);font-size:14px;font-style:italic}
+label input,label select{font-style:normal;font-size:17px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
+th,td{padding:12px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+thead th{border-bottom:1px solid var(--ink);color:var(--soft);font-weight:400;font-style:italic;font-size:14px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td input{width:96px;text-align:right;border-bottom-color:var(--rule)}
+td button{border:0;padding:0;text-decoration:underline;font-size:14px}
+tfoot td{font-weight:600;font-size:19px;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+small{display:block;color:var(--soft);font-size:14px;font-style:italic}
+.err{font-style:italic;text-decoration:underline wavy;white-space:normal}
+</style>
+</head>
+<body>
+<main>
+<h1>Dollar journal</h1>
+<p>Add each date you received dollars. You get the exchange rate for that date and the value in rupees.</p>
+
+<section>
+  <form id="add" class="row">
+    <label>Date received<input type="date" id="d" required></label>
+    <label>Amount in USD<input type="number" id="a" step="0.01" min="0.01" required></label>
+    <label>Note<input id="n" placeholder="Q1 vesting"></label>
+    <button class="main">Add entry</button>
+  </form>
+  <details>
+    <summary>Paste many at once</summary>
+    <textarea id="bulk" placeholder="One per line: YYYY-MM-DD, amount, note&#10;2025-03-15, 1200, Q1 vesting"></textarea>
+    <button id="addBulk" type="button">Add all lines</button>
+    <span id="bulkMsg" class="err" role="status"></span>
+  </details>
+</section>
+
+<section>
+  <div class="row">
+    <label>Which day’s rate
+      <select id="rule">
+        <option value="same">The date received</option>
+        <option value="prev">Last day of the previous month</option>
+      </select>
+    </label>
+    <label>Rate source
+      <select id="src">
+        <option value="fbil">FBIL reference rate (India)</option>
+        <option value="">Blended central bank rate</option>
+      </select>
+    </label>
+    <button id="csv" type="button">Download CSV</button>
+    <button id="clear" type="button">Clear all</button>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Received</th><th>USD</th><th>Rate date</th><th>₹ per $</th><th>Your own rate</th><th>INR</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot id="total"></tfoot>
+    </table>
+  </div>
+  <p>For tax filing, Indian rules use the SBI TT buying rate, which differs a little from these rates. Type it under “Your own rate” and ask a CA which day applies to you.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='usd-inr-entries';
+let items=[];
+try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const cache={};
+const inr=v=>v.toLocaleString('en-IN',{style:'currency',currency:'INR'});
+const usd=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const iso=d=>d.toISOString().slice(0,10);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+
+function target(date){
+  if($('rule').value==='same')return date;
+  const [y,m]=date.split('-').map(Number);
+  return iso(new Date(Date.UTC(y,m-1,0)));
+}
+// Latest published rate on or before the day (covers weekends and holidays)
+function fetchRate(day,src){
+  const key=day+src;
+  if(!cache[key]){
+    const from=new Date(day+'T00:00:00Z');
+    from.setUTCDate(from.getUTCDate()-14);
+    const url=`https://api.frankfurter.dev/v2/rates?base=USD&quotes=INR&from=${iso(from)}&to=${day}`+(src?`&providers=${src}`:'');
+    cache[key]=fetch(url).then(r=>{if(!r.ok)throw Error('Rate service error '+r.status);return r.json()})
+      .then(list=>{
+        const hit=list.filter(x=>x.quote==='INR'&&x.date<=day).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+        if(!hit)throw Error('No rate for this date. Try the other source.');
+        return hit;
+      });
+    cache[key].catch(()=>delete cache[key]);
+  }
+  return cache[key];
+}
+
+let run=0, table=[];
+async function render(){
+  const id=++run, src=$('src').value;
+  items.sort((a,b)=>a.date.localeCompare(b.date));
+  save();
+  const out=await Promise.all(items.map(async it=>{
+    const day=target(it.date);
+    const own=it.own&&it.own[$('rule').value];
+    try{
+      const r=await fetchRate(day,src);
+      return {it,day:r.date,rate:r.rate,own,used:own||r.rate};
+    }catch(e){
+      return {it,day,own,used:own,error:e.message==='Failed to fetch'?'Couldn’t reach the rate service. Check your connection.':e.message};
+    }
+  }));
+  if(id!==run)return;
+  table=out;
+  $('rows').innerHTML=out.length?out.map((r,i)=>`<tr>
+    <td>${r.it.date}<small>${esc(r.it.note)}</small></td>
+    <td>${usd(r.it.usd)}</td>
+    <td>${r.day}</td>
+    <td>${r.rate?r.rate.toFixed(4):`<span class="err">${esc(r.error)}</span>`}</td>
+    <td><input type="number" step="0.0001" min="0" data-own="${i}" value="${r.own||''}" aria-label="Your own rate for ${r.it.date}"></td>
+    <td>${r.used?inr(r.it.usd*r.used):'–'}</td>
+    <td><button data-del="${i}" aria-label="Remove entry for ${r.it.date}">Remove</button></td></tr>`).join('')
+    :'<tr><td colspan="7">No entries yet. Add your first date above.</td></tr>';
+  const done=out.filter(r=>r.used);
+  const u=done.reduce((s,r)=>s+r.it.usd,0), v=done.reduce((s,r)=>s+r.it.usd*r.used,0);
+  const missing=out.length-done.length;
+  $('total').innerHTML=done.length?`<tr><td>Total${missing?` <small class="err">${missing} without a rate, not included</small>`:''}</td><td>${usd(u)}</td><td></td><td>${(v/u).toFixed(4)}<small>average</small></td><td></td><td>${inr(v)}</td><td></td></tr>`:'';
+}
+
+function add(date,amount,note){
+  const d=new Date(date+'T00:00:00Z');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(d)||iso(d)!==date||date>$('d').max||!(amount>0))return false;
+  items.push({date,usd:amount,note:note||'',own:{}});
+  return true;
+}
+const now=new Date();
+$('d').max=iso(new Date(now-now.getTimezoneOffset()*60000));
+$('add').onsubmit=e=>{e.preventDefault();if(add($('d').value,+$('a').value,$('n').value)){e.target.reset();render()}};
+$('addBulk').onclick=()=>{
+  const bad=$('bulk').value.split('\n').filter(l=>l.trim()).filter(l=>{
+    const [d,a,...n]=l.split(/[,\t]/).map(s=>s.trim());
+    return !add(d,Number(a),n.join(', '));
+  });
+  $('bulk').value=bad.join('\n');
+  $('bulkMsg').textContent=bad.length?'These lines need a past date as YYYY-MM-DD and an amount without commas.':'';
+  render();
+};
+$('rule').onchange=$('src').onchange=render;
+$('rows').onchange=e=>{
+  const i=e.target.dataset.own;
+  if(i===undefined)return;
+  const it=table[i].it;
+  it.own=it.own||{};
+  it.own[$('rule').value]=+e.target.value||0;
+  render();
+};
+$('rows').onclick=e=>{
+  const i=e.target.dataset.del;
+  if(i===undefined)return;
+  items=items.filter(x=>x!==table[i].it);
+  render();
+};
+let armed;
+$('clear').onclick=e=>{
+  const b=e.target;
+  if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Clear all'},3000);b.textContent='Click again to clear';return}
+  clearTimeout(armed);armed=0;b.textContent='Clear all';items=[];render();
+};
+$('csv').onclick=()=>{
+  const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const lines=[['Received','Note','USD','Rate date','Rate used','Rate type','INR']].concat(table.map(r=>[r.it.date,r.it.note,r.it.usd,r.own?target(r.it.date):r.day,r.used||'',r.own?'own':($('src').value||'blended'),r.used?(r.it.usd*r.used).toFixed(2):'']));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([lines.map(l=>l.map(q).join(',')).join('\n')],{type:'text/csv'}));
+  a.download='usd-inr.csv';
+  a.click();
+};
+render();
+</script>
+</body>
+</html>
